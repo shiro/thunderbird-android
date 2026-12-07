@@ -248,3 +248,29 @@ Agents MUST NOT:
 - Make breaking changes without explicit approval
 
 When in doubt, ask. It's always better to clarify than to guess wrong.
+
+## Nix Environment
+
+On NixOS, the SDK binaries Gradle and the SDK manager download (aapt2, aidl, emulator) don't run. The repository's
+`shell.nix` provides JDK 21, a nix-built Android SDK (`ANDROID_HOME`), a separate SDK with the emulator and the
+`android-36.1;google_apis;x86_64` system image (`ANDROID_EMULATOR_SDK`) and the `GRADLE_OPTS` needed to use the SDK's
+aapt2. Run Gradle inside it:
+
+```shell
+nix-shell --run './gradlew :app-thunderbird:assembleDebug'
+```
+
+For instrumented tests, create an AVD once and start it from the same shell:
+
+```shell
+nix-shell --run "avdmanager create avd -n thunderbird -k 'system-images;android-36.1;google_apis;x86_64' -d pixel"
+nix-shell --run 'emulator -avd thunderbird -no-window -no-audio -gpu swiftshader_indirect'
+```
+
+The host is reachable from the emulator at `10.0.2.2` (e.g. a GreenMail test server via
+`docker run greenmail/standalone`).
+
+## Commit Policy
+
+- Only commit when explicitly asked; never add AI attribution to commits.
+
