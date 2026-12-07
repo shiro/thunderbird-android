@@ -56,6 +56,7 @@ import com.fsck.k9.mail.Part
 import com.fsck.k9.mailstore.AttachmentViewInfo
 import com.fsck.k9.mailstore.LocalMessage
 import com.fsck.k9.mailstore.MessageViewInfo
+import com.fsck.k9.mailstore.isStoredSmimeEncrypted
 import com.fsck.k9.provider.RawMessageProvider
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.base.extensions.withArguments
@@ -1174,6 +1175,11 @@ class MessageViewFragment :
             displayHeaderForLoadingMessage(message)
             messageTopView.setToLoadingState()
             showProgressThreshold = null
+
+            // Loading the message decrypts it if it's still stored encrypted; it only stays encrypted on failure.
+            if (!account.smimeKeyAlias.isNullOrEmpty() && message.isStoredSmimeEncrypted()) {
+                Toast.makeText(activity, R.string.message_view_smime_decryption_failed, Toast.LENGTH_LONG).show()
+            }
 
             // Only mark the message as opened when the fragment is resumed, i.e. when this is the active message.
             if (isResumed) {

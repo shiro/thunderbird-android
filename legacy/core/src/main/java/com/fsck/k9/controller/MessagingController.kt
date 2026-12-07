@@ -46,6 +46,7 @@ import com.fsck.k9.mail.power.WakeLock
 import com.fsck.k9.mailstore.LocalFolder
 import com.fsck.k9.mailstore.LocalMessage
 import com.fsck.k9.mailstore.LocalStore
+import com.fsck.k9.mailstore.ExistingSmimeMessageDecryptor
 import com.fsck.k9.mailstore.LocalStoreProvider
 import com.fsck.k9.mailstore.MessageListCache
 import com.fsck.k9.mailstore.OutboxState
@@ -119,6 +120,7 @@ class MessagingController internal constructor(
     private val notificationManager: NotificationManager,
     outboxFolderManager: OutboxFolderManager,
     accountManager: LegacyAccountManager,
+    private val existingSmimeMessageDecryptor: ExistingSmimeMessageDecryptor,
 ) : MessagingControllerRegistry, MessagingControllerMailChecker {
     private val controllerThread: Thread
 
@@ -1283,6 +1285,8 @@ class MessagingController internal constructor(
 
     @Throws(MessagingException::class)
     fun loadMessage(accountId: AccountId, folderId: Long, uid: String?): LocalMessage {
+        if (uid != null) existingSmimeMessageDecryptor.decryptOpenedMessage(accountId, folderId, uid)
+
         val localStore = localStoreProvider.getInstance(accountId)
         val localFolder = localStore.getFolder(folderId)
         localFolder.open()

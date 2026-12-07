@@ -48,6 +48,7 @@ android {
                 "/META-INF/{AL2.0,LGPL2.1}",
                 "/META-INF/DEPENDENCIES",
                 "/META-INF/LICENSE",
+                "/META-INF/LICENSE.md",
                 "/META-INF/LICENSE.txt",
                 "/META-INF/NOTICE",
                 "/META-INF/NOTICE.txt",

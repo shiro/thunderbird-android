@@ -38,6 +38,7 @@ dependencies {
     implementation(libs.androidx.fragment)
     implementation(libs.androidx.localbroadcastmanager)
     implementation(libs.jsoup)
+    implementation(libs.bouncycastle.pkix)
     implementation(libs.moshi)
     implementation(libs.mime4j.core)
     implementation(libs.mime4j.dom)

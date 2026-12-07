@@ -44,6 +44,7 @@ internal val settingsUiDiModule = module {
             notificationChannelManager = get(),
             notificationController = get(),
             messagingController = get(),
+            existingSmimeMessageDecryptor = get(),
             logger = get(),
         )
     }

@@ -23,6 +23,7 @@ import com.fsck.k9.mail.CertificateChainException;
 import com.fsck.k9.mail.CertificateValidationException;
 import net.thunderbird.core.common.mail.Flag;
 import net.thunderbird.core.common.exception.MessagingException;
+import com.fsck.k9.mailstore.ExistingSmimeMessageDecryptor;
 import com.fsck.k9.mailstore.LocalFolder;
 import com.fsck.k9.mailstore.LocalMessage;
 import com.fsck.k9.mailstore.LocalStore;
@@ -164,7 +165,8 @@ public class MessagingControllerTest extends K9RobolectricTest {
             syncLogger,
             notificationManager,
             fakeOutboxFolderManager,
-            accountManager
+            accountManager,
+            mock(ExistingSmimeMessageDecryptor.class)
         );
 
         configureAccount();

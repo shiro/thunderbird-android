@@ -99,6 +99,7 @@ data class LegacyAccount(
     val isOpenPgpHideSignOnly: Boolean = false,
     val isOpenPgpEncryptSubject: Boolean = false,
     val isOpenPgpEncryptAllDrafts: Boolean = false,
+    val smimeKeyAlias: String? = null,
     val isMarkMessageAsReadOnView: Boolean = false,
     val isMarkMessageAsReadOnDelete: Boolean = false,
     val isAlwaysShowCcBcc: Boolean = false,

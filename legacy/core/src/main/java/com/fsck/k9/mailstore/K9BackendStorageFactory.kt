@@ -15,6 +15,7 @@ class K9BackendStorageFactory(
     private val messageStoreManager: MessageStoreManager,
     private val specialFolderUpdaterFactory: SpecialFolderUpdater.Factory,
     private val saveMessageDataCreator: SaveMessageDataCreator,
+    private val smimeMessageDecryptor: SmimeMessageDecryptor,
 ) : BackendStorageFactory {
     override fun createBackendStorage(accountId: AccountId): K9BackendStorage {
         val messageStore = messageStoreManager.getMessageStore(accountId)
@@ -32,6 +33,9 @@ class K9BackendStorageFactory(
             folderSettingsProvider = folderSettingsProvider,
             saveMessageDataCreator = saveMessageDataCreator,
             listeners = listeners,
+            decryptMessage = { message ->
+                smimeMessageDecryptor.decrypt(message, accountManager.findById(accountId)?.smimeKeyAlias)
+            },
         )
     }
 }

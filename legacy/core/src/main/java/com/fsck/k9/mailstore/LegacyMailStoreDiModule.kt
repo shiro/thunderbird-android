@@ -69,6 +69,18 @@ internal val legacyMailStoreDiModule = module {
     single { MessageViewInfoExtractorFactory(get(), get(), get()) }
     single<StorageFilesProviderFactory> { AndroidStorageFilesProviderFactory(context = get()) }
     single { SpecialFolderSelectionStrategy() }
+    single<SmimeKeyProvider> { KeyChainSmimeKeyProvider(context = get()) }
+    single { SmimeMessageDecryptor(keyProvider = get(), logger = get()) }
+    single {
+        ExistingSmimeMessageDecryptor(
+            accountManager = get(),
+            localStoreProvider = get(),
+            messageStoreManager = get(),
+            saveMessageDataCreator = get(),
+            smimeMessageDecryptor = get(),
+            logger = get(),
+        )
+    }
     single<BackendStorageFactory> {
         K9BackendStorageFactory(
             storageProvider = get(),
@@ -77,6 +89,7 @@ internal val legacyMailStoreDiModule = module {
             messageStoreManager = get(),
             specialFolderUpdaterFactory = get(),
             saveMessageDataCreator = get(),
+            smimeMessageDecryptor = get(),
         )
     }
     factory {

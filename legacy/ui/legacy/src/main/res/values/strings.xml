@@ -508,6 +508,11 @@
     <string name="account_settings_crypto_app">Enable OpenPGP support</string>
     <string name="account_settings_crypto_app_select_title">Select OpenPGP app</string>
     <string name="account_settings_crypto_key">Configure end-to-end key</string>
+    <string name="account_settings_crypto_smime_key">S/MIME decryption key</string>
+    <string name="account_settings_crypto_smime_key_none">None</string>
+    <string name="account_settings_crypto_smime_key_change">Change key</string>
+    <string name="account_settings_crypto_smime_key_remove">Remove key</string>
+    <string name="message_view_smime_decryption_failed">Failed to decrypt using the provided S/MIME key</string>
     <string name="account_settings_crypto_summary_off">No OpenPGP app configured</string>
     <string name="account_settings_crypto_summary_on">Connected to %s</string>
     <string name="account_settings_crypto_summary_config">Configuring…</string>

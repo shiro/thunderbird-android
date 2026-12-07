@@ -245,6 +245,7 @@ class LegacyAccountStorageHandler(
             isOpenPgpHideSignOnly = storage.getBoolean(keyGen.create("openPgpHideSignOnly"), true),
             isOpenPgpEncryptSubject = storage.getBoolean(keyGen.create("openPgpEncryptSubject"), true),
             isOpenPgpEncryptAllDrafts = storage.getBoolean(keyGen.create("openPgpEncryptAllDrafts"), true),
+            smimeKeyAlias = storage.getStringOrNull(keyGen.create("smimeKeyAlias"))?.takeIf { it.isNotEmpty() },
             autocryptPreferEncryptMutual = storage.getBoolean(keyGen.create("autocryptMutualMode"), false),
             isRemoteSearchFullText = storage.getBoolean(keyGen.create("remoteSearchFullText"), false),
             remoteSearchNumResults = storage.getInt(
@@ -402,6 +403,7 @@ class LegacyAccountStorageHandler(
             editor.putBoolean(keyGen.create("openPgpEncryptSubject"), isOpenPgpEncryptSubject)
             editor.putBoolean(keyGen.create("openPgpEncryptAllDrafts"), isOpenPgpEncryptAllDrafts)
             editor.putString(keyGen.create("openPgpProvider"), openPgpProvider)
+            editor.putString(keyGen.create("smimeKeyAlias"), smimeKeyAlias)
             editor.putBoolean(keyGen.create("autocryptMutualMode"), autocryptPreferEncryptMutual)
             editor.putBoolean(keyGen.create("remoteSearchFullText"), isRemoteSearchFullText)
             editor.putInt(keyGen.create("remoteSearchNumResults"), remoteSearchNumResults)

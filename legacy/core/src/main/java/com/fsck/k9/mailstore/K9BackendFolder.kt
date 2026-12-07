@@ -13,6 +13,7 @@ class K9BackendFolder(
     private val messageStore: MessageStore,
     private val saveMessageDataCreator: SaveMessageDataCreator,
     folderServerId: String,
+    private val decryptMessage: (LegacyMessage) -> Unit = {},
 ) : BackendFolder {
     private val databaseId: String
     private val folderId: Long
@@ -85,6 +86,10 @@ class K9BackendFolder(
 
     override suspend fun saveMessage(message: LegacyMessage, downloadState: MessageDownloadState) {
         requireMessageServerId(message)
+
+        if (downloadState == MessageDownloadState.FULL) {
+            decryptMessage(message)
+        }
 
         val messageData = saveMessageDataCreator.createSaveMessageData(message, downloadState)
         messageStore.saveRemoteMessage(folderId, message.uid, messageData)

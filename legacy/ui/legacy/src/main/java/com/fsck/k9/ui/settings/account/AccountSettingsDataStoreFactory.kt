@@ -2,6 +2,7 @@ package com.fsck.k9.ui.settings.account
 
 import com.fsck.k9.controller.MessagingController
 import com.fsck.k9.job.K9JobManager
+import com.fsck.k9.mailstore.ExistingSmimeMessageDecryptor
 import com.fsck.k9.notification.NotificationChannelManager
 import com.fsck.k9.notification.NotificationController
 import java.util.concurrent.ExecutorService
@@ -16,6 +17,7 @@ class AccountSettingsDataStoreFactory(
     private val notificationChannelManager: NotificationChannelManager,
     private val notificationController: NotificationController,
     private val messagingController: MessagingController,
+    private val existingSmimeMessageDecryptor: ExistingSmimeMessageDecryptor,
     private val logger: Logger,
 ) {
     fun create(account: LegacyAccount): AccountSettingsDataStore {
@@ -27,6 +29,7 @@ class AccountSettingsDataStoreFactory(
             notificationChannelManager,
             notificationController,
             messagingController,
+            existingSmimeMessageDecryptor,
             logger,
         )
     }

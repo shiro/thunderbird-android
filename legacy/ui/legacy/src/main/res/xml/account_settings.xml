@@ -229,6 +229,11 @@
             android:summaryOff="@string/account_settings_crypto_encrypt_all_drafts_off"
             />
 
+        <com.fsck.k9.ui.settings.account.SmimeKeyPreference
+            android:key="smime_key"
+            android:title="@string/account_settings_crypto_smime_key"
+            />
+
         <Preference
             android:dependency="openpgp_key"
             android:key="autocrypt_transfer"

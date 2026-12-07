@@ -58,6 +58,7 @@ class AccountSettingsDataStoreNotificationChannelTest : K9RobolectricTest() {
         notificationChannelManager = notificationChannelManager,
         notificationController = mock(),
         messagingController = mock(),
+        existingSmimeMessageDecryptor = mock(),
         logger = TestLogger(),
     )
 
@@ -163,6 +164,7 @@ class AccountSettingsDataStoreNotificationChannelTest : K9RobolectricTest() {
             notificationChannelManager = notificationChannelManager,
             notificationController = mock(),
             messagingController = mock(),
+            existingSmimeMessageDecryptor = mock(),
             logger = TestLogger(),
         )
         dataStore.putBoolean("always_show_cc_bcc", true)

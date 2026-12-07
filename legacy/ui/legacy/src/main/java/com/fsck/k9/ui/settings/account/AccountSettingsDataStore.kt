@@ -3,6 +3,7 @@ package com.fsck.k9.ui.settings.account
 import androidx.preference.PreferenceDataStore
 import com.fsck.k9.controller.MessagingController
 import com.fsck.k9.job.K9JobManager
+import com.fsck.k9.mailstore.ExistingSmimeMessageDecryptor
 import com.fsck.k9.notification.NotificationChannelManager
 import com.fsck.k9.notification.NotificationController
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -29,6 +30,7 @@ class AccountSettingsDataStore(
     private val notificationChannelManager: NotificationChannelManager,
     private val notificationController: NotificationController,
     private val messagingController: MessagingController,
+    private val existingSmimeMessageDecryptor: ExistingSmimeMessageDecryptor,
     private val logger: Logger,
 ) : PreferenceDataStore() {
     private val accountId = account.id
@@ -146,6 +148,7 @@ class AccountSettingsDataStore(
     override fun getString(key: String, defValue: String?): String? {
         return when (key) {
             "account_description" -> account.name
+            "smime_key" -> account.smimeKeyAlias
             "show_pictures_enum" -> account.showPictures.name
             "account_display_count" -> account.displayCount.toString()
             "account_message_age" -> account.maximumPolledMessageAge.toString()
@@ -180,6 +183,14 @@ class AccountSettingsDataStore(
 
         when (key) {
             "account_description" -> updateValue { it.copy(name = value, profile = it.profile.copy(name = value)) }
+            "smime_key" -> {
+                if (value.isEmpty()) {
+                    updateValue { it.copy(smimeKeyAlias = null) }
+                } else {
+                    updateValue { it.copy(smimeKeyAlias = value) }
+                    requestFollowUpAction(FollowUpAction.DECRYPT_EXISTING_SMIME_MESSAGES)
+                }
+            }
             "show_pictures_enum" -> updateValue { it.copy(showPictures = ShowPictures.valueOf(value)) }
             "account_display_count" -> updateValue { it.copy(displayCount = value.toInt()) }
             "account_message_age" -> updateValue { it.copy(maximumPolledMessageAge = value.toInt()) }
@@ -310,6 +321,12 @@ class AccountSettingsDataStore(
         if (FollowUpAction.RESCHEDULE_MAIL_SYNC in actions) {
             accountManager.findById(accountId)?.let { jobManager.scheduleMailSync(it) }
         }
+
+        if (FollowUpAction.DECRYPT_EXISTING_SMIME_MESSAGES in actions) {
+            messagingController.putBackground("decryptExistingSmimeMessages", null) {
+                existingSmimeMessageDecryptor.decryptExistingMessages(accountId)
+            }
+        }
     }
 
     private fun extractFolderId(preferenceValue: String): Long? {
@@ -384,4 +401,5 @@ private enum class FollowUpAction {
     RECREATE_NOTIFICATION_CHANNEL,
     REFRESH_FOLDER_LIST,
     RESCHEDULE_MAIL_SYNC,
+    DECRYPT_EXISTING_SMIME_MESSAGES,
 }

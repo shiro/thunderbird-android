@@ -19,8 +19,13 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.legacy.logging.Log
 import org.junit.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.doAnswer
+import org.mockito.kotlin.eq
+import org.mockito.kotlin.isNull
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
 
 class AccountSettingsDataStoreTest {
     private val account = FakeLegacyAccount.create(name = "Old name")
@@ -46,6 +51,7 @@ class AccountSettingsDataStoreTest {
         notificationChannelManager = mock(),
         notificationController = mock(),
         messagingController = messagingController,
+        existingSmimeMessageDecryptor = mock(),
         logger = TestLogger(),
     )
 
@@ -127,6 +133,33 @@ class AccountSettingsDataStoreTest {
     }
 
     @Test
+    fun `choosing an S-MIME key should save it and decrypt existing messages`() {
+        // Act
+        testSubject.putString("smime_key", SMIME_KEY_ALIAS)
+
+        // Assert
+        assertThat(accountManager.findById(account.id)).isNotNull()
+            .prop(LegacyAccount::smimeKeyAlias).isEqualTo(SMIME_KEY_ALIAS)
+        assertThat(testSubject.getString("smime_key", null)).isEqualTo(SMIME_KEY_ALIAS)
+        verify(messagingController).putBackground(eq("decryptExistingSmimeMessages"), isNull(), any())
+    }
+
+    @Test
+    fun `removing the S-MIME key should clear it without decrypting existing messages`() {
+        // Arrange
+        accountManager.updateSync(account.id) { it.copy(smimeKeyAlias = SMIME_KEY_ALIAS) }
+
+        // Act
+        testSubject.putString("smime_key", "")
+
+        // Assert
+        assertThat(accountManager.findById(account.id)).isNotNull()
+            .prop(LegacyAccount::smimeKeyAlias).isNull()
+        assertThat(testSubject.getString("smime_key", null)).isNull()
+        verify(messagingController, never()).putBackground(any(), anyOrNull(), any())
+    }
+
+    @Test
     fun `a failed save should keep the change and its follow-up action for the next save`() {
         // Arrange
         accountManager.failingSaveCount = 1
@@ -149,6 +182,7 @@ class AccountSettingsDataStoreTest {
     private companion object {
         const val LAST_SYNC_TIME = 1_700_000_000_000L
         const val INBOX_FOLDER_ID = 42L
+        const val SMIME_KEY_ALIAS = "smime-key"
     }
 
     /** Fake account manager whose next [failingSaveCount] saves fail, like a storage commit that doesn't succeed. */

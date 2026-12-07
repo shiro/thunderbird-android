@@ -7,6 +7,7 @@ import app.k9mail.legacy.mailstore.domain.SetPushForFolderUseCase
 import app.k9mail.legacy.message.controller.MessageCountsProvider
 import app.k9mail.legacy.message.controller.MessagingControllerRegistry
 import com.fsck.k9.backend.BackendManager
+import com.fsck.k9.mailstore.ExistingSmimeMessageDecryptor
 import com.fsck.k9.mailstore.LocalStoreProvider
 import com.fsck.k9.mailstore.SaveMessageDataCreator
 import com.fsck.k9.notification.NotificationController
@@ -43,6 +44,7 @@ internal val controllerDiModule = module {
             get<NotificationManager>(),
             get<OutboxFolderManager>(),
             get<LegacyAccountManager>(),
+            get<ExistingSmimeMessageDecryptor>(),
         )
     } binds arrayOf(MessagingControllerRegistry::class)
 

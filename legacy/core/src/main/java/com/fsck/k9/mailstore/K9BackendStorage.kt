@@ -6,6 +6,7 @@ import com.fsck.k9.backend.api.BackendFolder
 import com.fsck.k9.backend.api.BackendFolderUpdater
 import com.fsck.k9.backend.api.BackendStorage
 import com.fsck.k9.backend.api.FolderInfo
+import com.fsck.k9.mail.Message
 import kotlinx.coroutines.runBlocking
 import com.fsck.k9.mail.FolderType as RemoteFolderType
 
@@ -14,9 +15,10 @@ class K9BackendStorage(
     private val folderSettingsProvider: FolderSettingsProvider,
     private val saveMessageDataCreator: SaveMessageDataCreator,
     private val listeners: List<BackendFoldersRefreshListener>,
+    private val decryptMessage: (Message) -> Unit = {},
 ) : BackendStorage {
     override fun getFolder(folderServerId: String): BackendFolder {
-        return K9BackendFolder(messageStore, saveMessageDataCreator, folderServerId)
+        return K9BackendFolder(messageStore, saveMessageDataCreator, folderServerId, decryptMessage)
     }
 
     override fun getFolderServerIds(): List<String> {
