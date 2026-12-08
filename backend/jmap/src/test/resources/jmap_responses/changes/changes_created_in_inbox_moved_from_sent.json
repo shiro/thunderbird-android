@@ -1,0 +1,79 @@
+{
+  "methodResponses": [
+    [
+      "Email/changes",
+      {
+        "accountId": "test@example.com",
+        "oldState": "e1",
+        "newState": "e2",
+        "hasMoreChanges": false,
+        "created": [
+          "M001"
+        ],
+        "updated": [
+          "M002"
+        ],
+        "destroyed": []
+      },
+      "0"
+    ],
+    [
+      "Email/get",
+      {
+        "accountId": "test@example.com",
+        "state": "e2",
+        "list": [
+          {
+            "id": "M001",
+            "mailboxIds": {
+              "id_inbox": true
+            }
+          }
+        ],
+        "notFound": []
+      },
+      "1"
+    ],
+    [
+      "Email/get",
+      {
+        "accountId": "test@example.com",
+        "state": "e2",
+        "list": [
+          {
+            "id": "M002",
+            "mailboxIds": {
+              "id_archive": true
+            }
+          }
+        ],
+        "notFound": []
+      },
+      "2"
+    ],
+    [
+      "Mailbox/changes",
+      {
+        "accountId": "test@example.com",
+        "oldState": "m1",
+        "newState": "m2",
+        "hasMoreChanges": false,
+        "created": [],
+        "updated": [
+          "id_inbox",
+          "id_sent",
+          "id_archive"
+        ],
+        "destroyed": [],
+        "updatedProperties": [
+          "totalEmails",
+          "unreadEmails",
+          "totalThreads",
+          "unreadThreads"
+        ]
+      },
+      "3"
+    ]
+  ],
+  "sessionState": "0"
+}

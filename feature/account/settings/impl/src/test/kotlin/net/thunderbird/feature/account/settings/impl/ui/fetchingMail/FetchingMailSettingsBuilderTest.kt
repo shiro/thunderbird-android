@@ -3,6 +3,7 @@ package net.thunderbird.feature.account.settings.impl.ui.fetchingMail
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.doesNotContain
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isTrue
@@ -82,6 +83,28 @@ internal class FetchingMailSettingsBuilderTest {
             FetchingMailSettingsId.MAX_FOLDER_TO_CHECK_WITH_PUSH,
             FetchingMailSettingsId.REFRESH_IDLE_CONNECTION,
         )
+    }
+
+    @Test
+    fun `JMAP account should hide IMAP-only settings and use keepalive label`() {
+        val state = createState().copy(isJmap = true)
+
+        val core = builder.buildCoreFetchingMailSettings(state) {}
+        val advanced = builder.buildAdvancedFetchingMailSettings(state) {}
+
+        assertThat(core.map { it.id }).doesNotContain(FetchingMailSettingsId.ERASE_DELETED_MESSAGE_ON_SERVER)
+        assertThat(advanced.map { it.id }).containsExactly(FetchingMailSettingsId.REFRESH_IDLE_CONNECTION)
+        assertThat((advanced[0] as SettingValue.Select).title())
+            .isEqualTo(resources.stringResource(R.string.account_settings_push_keepalive_label))
+    }
+
+    @Test
+    fun `IMAP account should use refresh IDLE label`() {
+        val advanced = builder.buildAdvancedFetchingMailSettings(createState()) {}
+
+        val refreshIdle = advanced.first { it.id == FetchingMailSettingsId.REFRESH_IDLE_CONNECTION }
+        assertThat((refreshIdle as SettingValue.Select).title())
+            .isEqualTo(resources.stringResource(R.string.account_settings_idle_refresh_period_label))
     }
 
     @Test

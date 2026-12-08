@@ -50,6 +50,8 @@ dependencies {
     implementation(projects.feature.mail.message.composer.internal)
     implementation(projects.feature.migration.provider)
     implementation(projects.feature.notification.api)
+    implementation(projects.feature.push.api)
+    implementation(projects.feature.push.internal)
     implementation(projects.feature.widget.messageList)
 
     implementation(projects.feature.mail.message.api)

@@ -284,6 +284,7 @@ dependencies {
     testImplementation(projects.plugins.openpgpApiLib.openpgpApi)
     testImplementation(projects.feature.changelog.internal)
     testImplementation(projects.feature.thundermail.internal)
+    testImplementation(projects.feature.push.internal)
 
     testImplementation(libs.appauth)
     testImplementation(libs.robolectric)

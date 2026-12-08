@@ -10,6 +10,23 @@
         "added": []
       },
       "0"
+    ],
+    [
+      "Email/get",
+      {
+        "state": "51",
+        "list": [],
+        "notFound": [],
+        "accountId": "test@example.com"
+      },
+      "1"
+    ],
+    [
+      "error",
+      {
+        "type": "cannotCalculateChanges"
+      },
+      "2"
     ]
   ],
   "sessionState": "0"

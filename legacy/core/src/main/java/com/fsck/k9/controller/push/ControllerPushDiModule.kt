@@ -6,12 +6,14 @@ internal val controllerPushDiModule = module {
     single { PushServiceManager(context = get()) }
     single { BootCompleteManager(context = get()) }
     single { AutoSyncManager(context = get(), generalSettingsManager = get()) }
+    single { PushHealthTracker(pushTransportManager = get(), clock = get()) }
     single {
         AccountPushControllerFactory(
             backendManager = get(),
             messagingController = get(),
             pushFolderTrackingRepository = get(),
             pushFoldersQueryRepository = get(),
+            pushHealthTracker = get(),
             logger = get(),
         )
     }
@@ -28,6 +30,7 @@ internal val controllerPushDiModule = module {
             connectivityManager = get(),
             accountPushControllerFactory = get(),
             pushFolderTrackingRepository = get(),
+            pushTransportManager = get(),
         )
     }
 

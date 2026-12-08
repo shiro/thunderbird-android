@@ -73,6 +73,7 @@ import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.funding.api.FundingType
 import net.thunderbird.feature.navigation.drawer.api.NavigationDrawer
 import net.thunderbird.feature.navigation.drawer.dropdown.DropDownDrawer
+import net.thunderbird.feature.push.PushDistributorPrompt
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.LocalMessageSearchType
 import net.thunderbird.feature.search.legacy.SearchAccount
@@ -122,6 +123,7 @@ open class MessageHomeActivity :
     private val contactRepository: ContactRepository by inject()
     private val coreResourceProvider: CoreResourceProvider by inject()
     private val fundingManager: FundingManager by inject()
+    private val pushDistributorPrompt: PushDistributorPrompt by inject()
     private val logger: Logger by inject()
     private val getDefaultAccountId: GetDefaultAccountId by inject()
     private val databaseUpgradeInterceptor: DatabaseUpgradeInterceptor by inject()
@@ -660,6 +662,7 @@ open class MessageHomeActivity :
     override fun onPostResume() {
         super.onPostResume()
         initializeFunding()
+        pushDistributorPrompt.showIfNeeded(this)
     }
 
     override fun onStart() {

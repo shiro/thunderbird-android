@@ -19,6 +19,7 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.settings.R
 import net.thunderbird.feature.account.settings.impl.ui.general.GeneralSettingsContract.Effect
 import net.thunderbird.feature.account.settings.impl.ui.general.GeneralSettingsContract.Event
+import net.thunderbird.feature.account.settings.impl.ui.general.GeneralSettingsContract.ProtocolSwitchTarget
 import net.thunderbird.feature.account.settings.impl.ui.general.GeneralSettingsContract.SettingsBuilder
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -59,6 +60,15 @@ internal fun GeneralSettingsScreen(
             }
 
             is Effect.CopyAccountId -> copyAccountId(context, effect.accountId)
+
+            is Effect.ProtocolSwitched -> Toast.makeText(
+                context,
+                when (effect.target) {
+                    is ProtocolSwitchTarget.Jmap -> R.string.account_settings_switch_to_jmap_done
+                    is ProtocolSwitchTarget.Imap -> R.string.account_settings_switch_to_imap_done
+                },
+                Toast.LENGTH_LONG,
+            ).show()
         }
     }
 

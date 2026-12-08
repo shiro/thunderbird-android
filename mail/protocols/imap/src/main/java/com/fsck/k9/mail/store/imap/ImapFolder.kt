@@ -101,6 +101,23 @@ interface ImapFolder {
      */
     @Throws(MessagingException::class)
     fun create(folderType: FolderType = FolderType.REGULAR): Boolean
+
+    /**
+     * Renames this folder on the IMAP server.
+     *
+     * @param newServerId The new server ID (full path) of the folder.
+     * @throws MessagingException when the folder couldn't be renamed.
+     */
+    @Throws(MessagingException::class)
+    fun rename(newServerId: String)
+
+    /**
+     * Deletes this folder on the IMAP server.
+     *
+     * @throws MessagingException when the folder couldn't be deleted.
+     */
+    @Throws(MessagingException::class)
+    fun delete()
 }
 
 interface FetchListener {

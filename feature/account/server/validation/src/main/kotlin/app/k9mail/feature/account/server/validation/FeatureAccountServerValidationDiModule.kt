@@ -7,6 +7,7 @@ import app.k9mail.feature.account.server.validation.domain.ServerValidationDomai
 import app.k9mail.feature.account.server.validation.domain.usecase.ValidateServerSettings
 import app.k9mail.feature.account.server.validation.ui.IncomingServerValidationViewModel
 import app.k9mail.feature.account.server.validation.ui.OutgoingServerValidationViewModel
+import com.fsck.k9.backend.jmap.JmapServerSettingsValidator
 import com.fsck.k9.mail.store.imap.ImapServerSettingsValidator
 import com.fsck.k9.mail.store.pop3.Pop3ServerSettingsValidator
 import com.fsck.k9.mail.transport.smtp.SmtpServerSettingsValidator
@@ -37,6 +38,7 @@ val featureAccountServerValidationDiModule = module {
                 trustedSocketFactory = get(),
                 logger = get(),
             ),
+            jmapValidator = JmapServerSettingsValidator(),
             smtpValidator = SmtpServerSettingsValidator(
                 trustedSocketFactory = get(),
                 oAuth2TokenProviderFactory = get(),

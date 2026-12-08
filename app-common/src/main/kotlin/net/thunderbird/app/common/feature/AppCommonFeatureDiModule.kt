@@ -8,6 +8,7 @@ import net.thunderbird.app.common.feature.mail.appCommonFeatureMailDiModule
 import net.thunderbird.feature.account.avatar.featureAccountAvatarDiModule
 import net.thunderbird.feature.mail.message.composer.internal.featureMailMessageComposerDiModule
 import net.thunderbird.feature.navigation.drawer.api.NavigationDrawerExternalContract
+import net.thunderbird.feature.push.internal.featurePushDiModule
 import net.thunderbird.feature.thundermail.internal.common.featureThundermailCommonDiModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
@@ -20,6 +21,7 @@ internal val appCommonFeatureDiModule = module {
     includes(featureLauncherDiModule)
     includes(featureMailMessageComposerDiModule)
     includes(featureThundermailCommonDiModule)
+    includes(featurePushDiModule)
 
     factory<FeatureLauncherExternalContract.MessageListLauncher> {
         MessageListLauncher(

@@ -8,6 +8,7 @@ import net.thunderbird.core.validation.ValidationError
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.avatar.Avatar
 import net.thunderbird.feature.account.profile.AccountProfile
+import net.thunderbird.feature.push.PushTransportStatus
 
 internal interface AccountSettingsDomainContract {
 
@@ -18,6 +19,10 @@ internal interface AccountSettingsDomainContract {
 
         fun interface GetAccountProfile {
             operator fun invoke(accountId: AccountId): Flow<Outcome<AccountProfile, AccountSettingError>>
+        }
+
+        fun interface GetPushStatus {
+            operator fun invoke(accountId: AccountId): Flow<PushTransportStatus?>
         }
 
         fun interface GetLegacyAccount {

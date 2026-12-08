@@ -14,6 +14,7 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountRepository
 import net.thunderbird.feature.account.avatar.AvatarImageRepository
+import net.thunderbird.feature.push.PushTransportManager
 
 private const val TAG = "AccountRemover"
 
@@ -30,6 +31,7 @@ class AccountRemover(
     private val unifiedInboxConfigurator: UnifiedInboxConfigurator,
     private val avatarImageRepository: AvatarImageRepository,
     private val messageStoreManager: MessageStoreManager,
+    private val pushTransportManager: PushTransportManager,
     private val logger: Logger,
 ) {
 
@@ -43,6 +45,7 @@ class AccountRemover(
         logger.verbose(TAG) { "Removing account '$accountId'…" }
 
         removeAvatar(accountId)
+        removePushSubscription(accountId)
         removeLocalStore(accountId)
         messageStoreManager.removeMessageStore(accountId)
         messagingController.deleteAccount(accountId)
@@ -65,6 +68,15 @@ class AccountRemover(
             } catch (e: Exception) {
                 logger.error(tag = TAG, throwable = e) { "Failed to remove avatar for account $accountId" }
             }
+        }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private fun removePushSubscription(accountId: AccountId) {
+        try {
+            pushTransportManager.removeAccount(accountId)
+        } catch (e: Exception) {
+            logger.error(tag = TAG, throwable = e) { "Failed to remove push subscription for account $accountId" }
         }
     }
 

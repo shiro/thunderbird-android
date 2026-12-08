@@ -12,6 +12,7 @@ dependencies {
     api(libs.okhttp)
     implementation(libs.jmap.client)
     implementation(libs.moshi)
+    implementation(libs.kotlinx.coroutines.core)
     ksp(libs.moshi.kotlin.codegen)
 
     testImplementation(projects.mail.testing)

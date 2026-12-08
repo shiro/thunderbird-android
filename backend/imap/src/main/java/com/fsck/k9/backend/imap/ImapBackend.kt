@@ -45,6 +45,7 @@ class ImapBackend(
     private val commandFetchMessage = CommandFetchMessage(imapStore)
     private val commandFindByMessageId = CommandFindByMessageId(imapStore)
     private val commandUploadMessage = CommandUploadMessage(imapStore)
+    private val commandFolderManagement = CommandFolderManagement(imapStore)
 
     override val supportsFlags = true
     override val supportsExpunge = true
@@ -55,6 +56,8 @@ class ImapBackend(
     override val supportsSearchByDate = true
     override val supportsFolderSubscriptions = true
     override val isPushCapable = true
+    override val pushRequiresExactAlarms = true
+    override val supportsFolderManagement = true
 
     override fun refreshFolderList(): FolderPathDelimiter? {
         return commandRefreshFolderList.refreshFolderList()
@@ -187,5 +190,17 @@ class ImapBackend(
             accountId,
             logger,
         )
+    }
+
+    override fun createFolder(name: String, parentFolderServerId: String?) {
+        commandFolderManagement.createFolder(name, parentFolderServerId)
+    }
+
+    override fun renameFolder(folderServerId: String, newName: String) {
+        commandFolderManagement.renameFolder(folderServerId, newName)
+    }
+
+    override fun deleteFolder(folderServerId: String) {
+        commandFolderManagement.deleteFolder(folderServerId)
     }
 }

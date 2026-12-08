@@ -317,6 +317,11 @@ include(
     ":feature:thundermail:internal",
 )
 
+include(
+    ":feature:push:api",
+    ":feature:push:internal",
+)
+
 check(JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_21)) {
     """
         Java 21+ is required to build Thunderbird for Android.

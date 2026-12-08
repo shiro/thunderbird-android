@@ -14,13 +14,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.toSet
 import kotlinx.coroutines.launch
 import net.thunderbird.core.android.network.ConnectivityChangeListener
 import net.thunderbird.core.android.network.ConnectivityManager
@@ -33,12 +30,15 @@ import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.api.data.repository.PushFolderTrackingRepository
+import net.thunderbird.feature.push.PushTransportManager
 import net.thunderbird.legacy.logging.Log
 
 private const val TAG = "PushController"
 
 /**
  * Starts and stops [AccountPushController]s as necessary. Manages the Push foreground service.
+ *
+ * Accounts whose push arrives through [PushTransportManager] (UnifiedPush) need neither.
  */
 @Suppress("LongParameterList")
 class PushController internal constructor(
@@ -53,11 +53,15 @@ class PushController internal constructor(
     private val connectivityManager: ConnectivityManager,
     private val accountPushControllerFactory: AccountPushControllerFactory,
     private val pushFolderTrackingRepository: PushFolderTrackingRepository,
+    private val pushTransportManager: PushTransportManager,
     private val coroutineScope: CoroutineScope = GlobalScope,
     private val coroutineDispatcher: CoroutineDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher(),
 ) {
     private val lock = Any()
     private var initializationStarted = false
+
+    @Volatile
+    private var isServiceWanted = false
     private val pushers = mutableMapOf<String, AccountPushController>()
 
     private val pushEnabledCollectorJobs = mutableMapOf<AccountId, Job>()
@@ -78,6 +82,8 @@ class PushController internal constructor(
     fun init() {
         synchronized(lock) {
             if (initializationStarted) {
+                // An earlier init() from the background (e.g. a worker) may not have been allowed to start the service
+                if (isServiceWanted && !pushServiceManager.isStarted) launchUpdatePushers()
                 return
             }
             initializationStarted = true
@@ -111,6 +117,9 @@ class PushController internal constructor(
 
         listenForBackgroundSyncChanges()
         backendManager.addListener(::onBackendChanged)
+        pushTransportManager.changes
+            .onEach { launchUpdatePushers() }
+            .launchIn(coroutineScope)
 
         coroutineScope.launch {
             updatePushers()
@@ -178,22 +187,39 @@ class PushController internal constructor(
 
         val generalSettings = generalSettingsManager.getSettings()
 
-        val alarmPermissionMissing = !alarmPermissionManager.canScheduleExactAlarms()
         val backgroundSyncDisabledViaSystem = autoSyncManager.isAutoSyncDisabled
         val backgroundSyncDisabledInApp =
             generalSettings.network.backgroundOps.toBackgroundSync() == BackgroundSync.NEVER
         val networkNotAvailable = !connectivityManager.isNetworkAvailable()
-        val realPushAccounts = getPushAccounts()
+        val pushEnabledStates = getPushCapableAccounts().associateWith { account ->
+            pushFolderTrackingRepository.isEnabled(account.id).fold(onSuccess = { it }, onFailure = { null })
+        }
+        val allPushAccounts = pushEnabledStates.filterValues { it == true }.keys
+        // A failed lookup isn't a reason to remove push subscriptions
+        if (null !in pushEnabledStates.values) {
+            pushTransportManager.setPushAccounts(
+                allPushAccounts
+                    .filter { account -> backendManager.getBackend(account.id).supportsPushSubscriptions }
+                    .mapToSet { it.id },
+            )
+        }
+        val realPushAccounts = allPushAccounts.filterNotTo(mutableSetOf()) { account ->
+            pushTransportManager.isExternalPushActive(account.id)
+        }
+        val alarmPermittedPushAccounts = realPushAccounts.filterByExactAlarmPermission(
+            canScheduleExactAlarms = alarmPermissionManager.canScheduleExactAlarms(),
+            requiresExactAlarms = { account -> backendManager.getBackend(account.id).pushRequiresExactAlarms },
+        )
+        val alarmPermissionMissing = alarmPermittedPushAccounts.size < realPushAccounts.size
 
         val shouldDisablePushAccounts = backgroundSyncDisabledViaSystem ||
             backgroundSyncDisabledInApp ||
-            networkNotAvailable ||
-            alarmPermissionMissing
+            networkNotAvailable
 
         val pushAccounts = if (shouldDisablePushAccounts) {
             emptyList()
         } else {
-            realPushAccounts
+            alarmPermittedPushAccounts
         }
         val pushAccountUuids = pushAccounts.map { it.id.toString() }
 
@@ -230,27 +256,29 @@ class PushController internal constructor(
 
         when {
             realPushAccounts.isEmpty() -> {
-                stopServices()
+                // Accounts on UnifiedPush keep the boot receiver, so push restarts after a reboot in case they need
+                // the direct connection again
+                stopServices(keepBootReceiver = allPushAccounts.isNotEmpty())
             }
 
             backgroundSyncDisabledViaSystem -> {
                 setPushNotificationState(WAIT_BACKGROUND_SYNC)
-                startServices()
+                startServices(alarmPermissionMissing)
             }
 
             networkNotAvailable -> {
                 setPushNotificationState(WAIT_NETWORK)
-                startServices()
+                startServices(alarmPermissionMissing)
             }
 
             alarmPermissionMissing -> {
                 setPushNotificationState(ALARM_PERMISSION_MISSING)
-                startServices()
+                startServices(alarmPermissionMissing)
             }
 
             arePushersActive -> {
                 setPushNotificationState(LISTENING)
-                startServices()
+                startServices(alarmPermissionMissing)
             }
 
             else -> {
@@ -266,32 +294,24 @@ class PushController internal constructor(
             .toSet()
     }
 
-    private suspend fun getPushAccounts(): Set<LegacyAccount> {
-        return getPushCapableAccounts()
-            .asFlow()
-            .filter { account ->
-                val outcome = pushFolderTrackingRepository.isEnabled(account.id)
-                outcome.fold(onSuccess = { it }, onFailure = { false })
-            }
-            .toSet()
-    }
-
     private fun setPushNotificationState(notificationState: PushNotificationState) {
         pushNotificationManager.notificationState = notificationState
     }
 
-    private fun startServices() {
+    private fun startServices(alarmPermissionMissing: Boolean) {
+        isServiceWanted = true
         pushServiceManager.start()
         bootCompleteManager.enableReceiver()
         registerAutoSyncListener()
         registerConnectivityChangeListener()
-        registerAlarmPermissionListener()
+        registerAlarmPermissionListener(alarmPermissionMissing)
         connectivityManager.start()
     }
 
-    private fun stopServices() {
+    private fun stopServices(keepBootReceiver: Boolean = false) {
+        isServiceWanted = false
         pushServiceManager.stop()
-        bootCompleteManager.disableReceiver()
+        if (keepBootReceiver) bootCompleteManager.enableReceiver() else bootCompleteManager.disableReceiver()
         autoSyncManager.unregisterListener()
         unregisterConnectivityChangeListener()
         alarmPermissionManager.unregisterListener()
@@ -314,9 +334,11 @@ class PushController internal constructor(
         connectivityManager.removeListener(connectivityChangeListener)
     }
 
-    private fun registerAlarmPermissionListener() {
-        if (!alarmPermissionManager.canScheduleExactAlarms()) {
+    private fun registerAlarmPermissionListener(alarmPermissionMissing: Boolean) {
+        if (alarmPermissionMissing) {
             alarmPermissionManager.registerListener(alarmPermissionListener)
+        } else {
+            alarmPermissionManager.unregisterListener()
         }
     }
 
@@ -347,6 +369,17 @@ class PushController internal constructor(
             }
         }
     }
+}
+
+/**
+ * Returns the accounts whose push can run with the current exact alarm permission. Only backends that require exact
+ * alarms (IMAP IDLE) are gated; the others keep pushing without the permission.
+ */
+internal fun <T> Set<T>.filterByExactAlarmPermission(
+    canScheduleExactAlarms: Boolean,
+    requiresExactAlarms: (T) -> Boolean,
+): Set<T> {
+    return if (canScheduleExactAlarms) this else filterNotTo(mutableSetOf(), requiresExactAlarms)
 }
 
 fun BackgroundOps.toBackgroundSync(): BackgroundSync {

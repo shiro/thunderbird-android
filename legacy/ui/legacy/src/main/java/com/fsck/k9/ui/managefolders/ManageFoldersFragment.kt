@@ -7,11 +7,14 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.RecyclerView
 import app.k9mail.legacy.ui.folder.DisplayFolder
@@ -23,6 +26,7 @@ import com.fsck.k9.ui.base.livedata.observeNotNull
 import com.mikepenz.fastadapter.FastAdapter
 import com.mikepenz.fastadapter.adapters.ItemAdapter
 import java.util.Locale
+import kotlinx.coroutines.launch
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import org.koin.android.ext.android.inject
@@ -31,6 +35,7 @@ import org.koin.core.parameter.parametersOf
 
 class ManageFoldersFragment : Fragment() {
     private val viewModel: ManageFoldersViewModel by viewModel()
+    private val folderManagementViewModel: FolderManagementViewModel by viewModel { parametersOf(accountId) }
     private val folderNameFormatter: FolderNameFormatter by inject()
     private val messagingController: MessagingController by inject()
     private val folderIconProvider: FolderIconProvider by inject { parametersOf(requireActivity().theme) }
@@ -62,12 +67,18 @@ class ManageFoldersFragment : Fragment() {
                 override fun onPrepareMenu(menu: Menu) {
                     val folderMenuItem = menu.findItem(R.id.filter_folders)
                     folderMenuItem.isVisible = !folderMenuItem.isActionViewExpanded
+                    menu.findItem(R.id.create_folder).isVisible =
+                        folderManagementViewModel.state.value.isFolderManagementSupported
                 }
 
                 override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
                     return when (menuItem.itemId) {
                         R.id.list_folders -> {
                             refreshFolderList()
+                            true
+                        }
+                        R.id.create_folder -> {
+                            showCreateFolderDialog()
                             true
                         }
                         else -> false
@@ -79,6 +90,7 @@ class ManageFoldersFragment : Fragment() {
         )
 
         initializeFolderList()
+        initializeFolderManagement()
 
         viewModel.getFolders(accountId).observeNotNull(this) { folders ->
             updateFolderList(folders)
@@ -151,6 +163,33 @@ class ManageFoldersFragment : Fragment() {
         })
     }
 
+    private fun initializeFolderManagement() {
+        childFragmentManager.setFragmentResultListener(REQUEST_CREATE_FOLDER, viewLifecycleOwner) { _, result ->
+            val name = result.getString(FolderNameDialogFragment.RESULT_NAME).orEmpty()
+            folderManagementViewModel.event(FolderManagementContract.Event.CreateFolder(name))
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                folderManagementViewModel.effect.collect { effect ->
+                    val text = when (effect) {
+                        is FolderManagementContract.Effect.OperationSucceeded -> getString(R.string.folder_created)
+                        is FolderManagementContract.Effect.OperationFailed -> getFolderOperationFailedText(effect)
+                    }
+                    Toast.makeText(requireContext(), text, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    private fun showCreateFolderDialog() {
+        FolderNameDialogFragment.newInstance(
+            requestKey = REQUEST_CREATE_FOLDER,
+            title = getString(R.string.dialog_create_folder_title),
+            positiveButton = getString(R.string.dialog_create_folder_action),
+        ).show(childFragmentManager, TAG_CREATE_FOLDER_DIALOG)
+    }
+
     private fun refreshFolderList() {
         messagingController.refreshFolderList(accountId)
     }
@@ -168,5 +207,8 @@ class ManageFoldersFragment : Fragment() {
 
     companion object {
         const val EXTRA_ACCOUNT = "account"
+
+        private const val REQUEST_CREATE_FOLDER = "createFolder"
+        private const val TAG_CREATE_FOLDER_DIALOG = "createFolderDialog"
     }
 }

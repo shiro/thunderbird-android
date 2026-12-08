@@ -91,4 +91,110 @@ interface Backend {
     fun sendMessage(message: Message)
 
     fun createPusher(callback: BackendPusherCallback): BackendPusher
+
+    /**
+     * Whether the [BackendPusher] needs the permission to schedule exact alarms. Push is only gated on that
+     * permission for backends that return `true`.
+     */
+    val pushRequiresExactAlarms: Boolean
+        get() = false
+
+    /**
+     * Asks the server which folders changed since the last check, so that unchanged folders don't need to be synced.
+     *
+     * @return The folders to sync, or `null` if this isn't supported. Then all folders need to be synced.
+     */
+    @Throws(MessagingException::class)
+    fun detectChangedFolders(): FolderChanges? = null
+
+    /**
+     * Whether the server can post changes to a Web Push endpoint (e.g. JMAP PushSubscription, RFC 8620 §7.2), using
+     * [createPushSubscription], [verifyPushSubscription], [renewPushSubscription] and [destroyPushSubscription].
+     */
+    val supportsPushSubscriptions: Boolean
+        get() = false
+
+    /**
+     * Asks the server to post changes to [url], encrypted with [keys]. Earlier subscriptions with the same
+     * [deviceClientId] are replaced. The server then posts a verification message to [url] (see
+     * [parsePushVerification]); the subscription is only active after [verifyPushSubscription].
+     *
+     * @return The ID of the new subscription.
+     */
+    @Throws(MessagingException::class)
+    fun createPushSubscription(deviceClientId: String, url: String, keys: PushSubscriptionKeys): String {
+        throw UnsupportedOperationException("Push subscriptions are not supported")
+    }
+
+    /**
+     * Activates a subscription and asks the server to keep it until [expiresAtMillis].
+     *
+     * @return The expiry time set by the server (it may shorten it), or `null` if the subscription doesn't expire.
+     */
+    @Throws(MessagingException::class)
+    fun verifyPushSubscription(subscriptionId: String, verificationCode: String, expiresAtMillis: Long): Long? {
+        throw UnsupportedOperationException("Push subscriptions are not supported")
+    }
+
+    /**
+     * Extends a verified subscription until [expiresAtMillis].
+     *
+     * @return The expiry time set by the server (it may shorten it), or `null` if the subscription doesn't expire.
+     */
+    @Throws(MessagingException::class)
+    fun renewPushSubscription(subscriptionId: String, expiresAtMillis: Long): Long? {
+        throw UnsupportedOperationException("Push subscriptions are not supported")
+    }
+
+    @Throws(MessagingException::class)
+    fun destroyPushSubscription(subscriptionId: String) {
+        throw UnsupportedOperationException("Push subscriptions are not supported")
+    }
+
+    /**
+     * Returns the verification contained in a decrypted push message, or `null` if it's another message (e.g. a
+     * change notification).
+     */
+    fun parsePushVerification(payload: String): PushVerification? = null
+
+    /**
+     * Whether [createFolder], [renameFolder] and [deleteFolder] are supported.
+     */
+    val supportsFolderManagement: Boolean
+        get() = false
+
+    /**
+     * Creates a folder on the server.
+     *
+     * The local folder list is not updated. Call [refreshFolderList] afterwards.
+     *
+     * @param name The name of the new folder (not a path).
+     * @param parentFolderServerId The server ID of the parent folder, or `null` to create a top-level folder.
+     */
+    @Throws(MessagingException::class)
+    fun createFolder(name: String, parentFolderServerId: String?) {
+        throw UnsupportedOperationException("Folder management is not supported")
+    }
+
+    /**
+     * Renames a folder on the server. The folder keeps its parent.
+     *
+     * The local folder list is not updated. Call [refreshFolderList] afterwards.
+     *
+     * @param newName The new name of the folder (not a path).
+     */
+    @Throws(MessagingException::class)
+    fun renameFolder(folderServerId: String, newName: String) {
+        throw UnsupportedOperationException("Folder management is not supported")
+    }
+
+    /**
+     * Deletes a folder on the server.
+     *
+     * The local folder list is not updated. Call [refreshFolderList] afterwards.
+     */
+    @Throws(MessagingException::class)
+    fun deleteFolder(folderServerId: String) {
+        throw UnsupportedOperationException("Folder management is not supported")
+    }
 }

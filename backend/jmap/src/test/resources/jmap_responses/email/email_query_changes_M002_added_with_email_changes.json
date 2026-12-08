@@ -1,0 +1,57 @@
+{
+  "methodResponses": [
+    [
+      "Email/queryChanges",
+      {
+        "accountId": "test@example.com",
+        "oldQueryState": "50:0",
+        "newQueryState": "50:0",
+        "removed": [],
+        "added": [
+          {
+            "id": "M002",
+            "index": 0
+          }
+        ]
+      },
+      "0"
+    ],
+    [
+      "Email/get",
+      {
+        "state": "51",
+        "list": [
+          {
+            "id": "M002",
+            "blobId": "B002",
+            "keywords": {},
+            "size": 365,
+            "receivedAt": "2020-01-11T12:00:00Z"
+          }
+        ],
+        "notFound": [],
+        "accountId": "test@example.com"
+      },
+      "1"
+    ],
+    [
+      "Email/changes",
+      {
+        "accountId": "test@example.com",
+        "oldState": "50",
+        "newState": "51",
+        "hasMoreChanges": false,
+        "created": [],
+        "updated": [
+          "M002",
+          "M100"
+        ],
+        "destroyed": [
+          "M001"
+        ]
+      },
+      "2"
+    ]
+  ],
+  "sessionState": "0"
+}

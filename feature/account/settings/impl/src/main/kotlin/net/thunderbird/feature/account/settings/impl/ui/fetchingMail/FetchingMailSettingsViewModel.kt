@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.core.outcome.handle
+import net.thunderbird.core.common.mail.Protocols
 import net.thunderbird.core.ui.contract.mvi.BaseViewModel
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.settings.impl.domain.AccountSettingsDomainContract
@@ -25,6 +26,7 @@ internal class FetchingMailSettingsViewModel(
     private val getLegacyAccount: UseCase.GetLegacyAccount,
     private val updateFetchingMailSettings: UseCase.UpdateFetchingMailSettings,
     private val fetchingMailSettingsOptionsMapper: FetchingMailSettingsOptionsMapper,
+    private val getPushStatus: UseCase.GetPushStatus,
     initialState: State = State(
         localFolderSize = fetchingMailSettingsOptionsMapper.defaultLocalFolderSizeOption(),
         syncMessageFrom = fetchingMailSettingsOptionsMapper.defaultSyncMessageFromOption(),
@@ -42,6 +44,7 @@ internal class FetchingMailSettingsViewModel(
     init {
         observeFetchingMailSettings()
         observeAccountName()
+        observePushStatus()
     }
 
     @Suppress("LongMethod", "CyclomaticComplexMethod")
@@ -292,6 +295,7 @@ internal class FetchingMailSettingsViewModel(
                             eraseDeletedMessageOnServer = eraseDeletedMessageOnServer,
                             maxFolderToCheckWithPush = maxFolderToCheckWithPush,
                             refreshIdleConnection = refreshIdleConnection,
+                            isJmap = it.incomingServerSettings.type == Protocols.JMAP,
                         )
                     }
                 },
@@ -310,6 +314,12 @@ internal class FetchingMailSettingsViewModel(
                     onFailure = { handleError(it) },
                 )
             }.launchIn(viewModelScope)
+    }
+
+    private fun observePushStatus() {
+        getPushStatus(accountId)
+            .onEach { pushStatus -> updateState { state -> state.copy(pushStatus = pushStatus) } }
+            .launchIn(viewModelScope)
     }
 
     private fun handleError(error: AccountSettingError) {

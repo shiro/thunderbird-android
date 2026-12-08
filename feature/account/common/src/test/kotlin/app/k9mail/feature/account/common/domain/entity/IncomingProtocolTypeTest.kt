@@ -53,6 +53,7 @@ class IncomingProtocolTypeTest {
             mapOf(
                 IncomingProtocolType.IMAP to ConnectionSecurity.TLS,
                 IncomingProtocolType.POP3 to ConnectionSecurity.TLS,
+                IncomingProtocolType.JMAP to ConnectionSecurity.TLS,
             ),
         )
     }
@@ -66,6 +67,7 @@ class IncomingProtocolTypeTest {
             mapOf(
                 IncomingProtocolType.IMAP to 993L,
                 IncomingProtocolType.POP3 to 995L,
+                IncomingProtocolType.JMAP to 443L,
             ),
         )
     }

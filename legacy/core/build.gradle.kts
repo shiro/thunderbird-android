@@ -25,6 +25,7 @@ dependencies {
     api(projects.legacy.message)
     implementation(projects.legacy.logging)
     implementation(projects.feature.notification.api)
+    implementation(projects.feature.push.api)
 
     implementation(projects.plugins.openpgpApiLib.openpgpApi)
     implementation(projects.feature.telemetry.api)

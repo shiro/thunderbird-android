@@ -227,6 +227,10 @@ private class GeneralSettingsRobot(
                     ),
                 )
             },
+            getLegacyAccount = {
+                Outcome.failure(AccountSettingError.NotFound(message = "Account not found"))
+            },
+            protocolSwitcher = FakeAccountProtocolSwitcher(),
             logger = TestLogger(),
             initialState = initialState,
         )

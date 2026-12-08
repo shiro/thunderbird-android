@@ -128,6 +128,7 @@ spotlessPlugin = "8.12.0"
 tbMobileComponents = "0.1.0"
 timber = "5.0.1"
 turbine = "1.2.1"
+unifiedPushConnector = "3.3.6"
 uri = "0.0.21"
 xmlpull = "1.0"
 zxing = "3.5.4"
@@ -335,6 +336,7 @@ tb-mobile-components-ui-bolt = { module = "net.thunderbird.components.ui.bolt:bo
 tb-mobile-components-ui-testing = { module = "net.thunderbird.components.ui:testing" }
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
+unifiedpush-connector = { module = "org.unifiedpush.android:connector", version.ref = "unifiedPushConnector" }
 uri = { module = "com.eygraber:uri-kmp", version.ref = "uri" }
 xmlpull = { module = "com.github.cketti:xmlpull-extracted-from-android", version.ref = "xmlpull" }
 zxing = { module = "com.google.zxing:core", version.ref = "zxing" }

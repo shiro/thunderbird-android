@@ -1,0 +1,53 @@
+{
+  "methodResponses": [
+    [
+      "Mailbox/changes",
+      {
+        "accountId": "test@example.com",
+        "oldState": "23",
+        "newState": "42",
+        "hasMoreChanges": false,
+        "created": [],
+        "updated": ["id_folder1", "id_folder3"],
+        "destroyed": []
+      },
+      "0"
+    ],
+    [
+      "Mailbox/get",
+      {
+        "accountId": "test@example.com",
+        "state": "42",
+        "list": []
+      },
+      "1"
+    ],
+    [
+      "Mailbox/get",
+      {
+        "accountId": "test@example.com",
+        "state": "42",
+        "list": [
+          {
+            "id": "id_folder1",
+            "name": "folder1",
+            "parentId": null,
+            "role": null,
+            "sortOrder": 10,
+            "isSubscribed": false
+          },
+          {
+            "id": "id_folder3",
+            "name": "folder3",
+            "parentId": null,
+            "role": null,
+            "sortOrder": 11,
+            "isSubscribed": true
+          }
+        ]
+      },
+      "2"
+    ]
+  ],
+  "sessionState": "0"
+}

@@ -5,7 +5,7 @@ import com.fsck.k9.mail.store.imap.FolderListItem
 import com.fsck.k9.mail.store.imap.ImapFolder
 import com.fsck.k9.mail.store.imap.ImapStore
 
-class TestImapStore : ImapStore {
+class TestImapStore(private val folderPathDelimiter: String? = null) : ImapStore {
     private val folders = mutableMapOf<String, ImapFolder>()
 
     override val combinedPrefix: String?
@@ -36,6 +36,7 @@ class TestImapStore : ImapStore {
                 serverId = folder.serverId,
                 name = "irrelevant",
                 type = FolderType.REGULAR,
+                folderPathDelimiter = folderPathDelimiter,
             )
         }
     }

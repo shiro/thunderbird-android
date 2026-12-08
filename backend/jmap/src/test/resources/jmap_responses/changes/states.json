@@ -1,0 +1,25 @@
+{
+  "methodResponses": [
+    [
+      "Email/get",
+      {
+        "accountId": "test@example.com",
+        "state": "e1",
+        "list": [],
+        "notFound": []
+      },
+      "0"
+    ],
+    [
+      "Mailbox/get",
+      {
+        "accountId": "test@example.com",
+        "state": "m1",
+        "list": [],
+        "notFound": []
+      },
+      "1"
+    ]
+  ],
+  "sessionState": "0"
+}

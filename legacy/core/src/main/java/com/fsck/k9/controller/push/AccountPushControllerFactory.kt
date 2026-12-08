@@ -12,6 +12,7 @@ internal class AccountPushControllerFactory(
     private val messagingController: MessagingController,
     private val pushFolderTrackingRepository: PushFolderTrackingRepository,
     private val pushFoldersQueryRepository: PushFoldersQueryRepository,
+    private val pushHealthTracker: PushHealthTracker,
     private val logger: Logger,
 ) {
     fun create(accountId: AccountId): AccountPushController {
@@ -21,9 +22,11 @@ internal class AccountPushControllerFactory(
             backendPusherCallback = AccountBackendPusherCallback(
                 messagingController = messagingController,
                 pushFolderTrackingRepository = pushFolderTrackingRepository,
+                pushHealthTracker = pushHealthTracker,
                 accountId = accountId,
                 logger = logger,
             ),
+            pushHealthTracker = pushHealthTracker,
             accountId = accountId,
             logger = logger,
         )

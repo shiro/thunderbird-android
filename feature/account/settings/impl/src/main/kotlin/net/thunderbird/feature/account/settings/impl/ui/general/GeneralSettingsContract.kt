@@ -4,6 +4,7 @@ import androidx.compose.runtime.Stable
 import com.eygraber.uri.Uri
 import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.ui.contract.mvi.UnidirectionalViewModel
+import net.thunderbird.core.ui.setting.SettingValue.Select.SelectOption
 import net.thunderbird.core.ui.setting.Settings
 import net.thunderbird.core.validation.input.IntegerInputField
 import net.thunderbird.core.validation.input.StringInputField
@@ -24,7 +25,22 @@ internal interface GeneralSettingsContract {
         val avatarType: AvatarType = AvatarType.MONOGRAM,
         val avatar: Avatar? = null,
         val avatarMonogram: StringInputField = StringInputField(),
+        val protocol: SelectOption? = null,
+        val protocolSwitch: ProtocolSwitchState = ProtocolSwitchState.Idle,
     )
+
+    sealed interface ProtocolSwitchTarget {
+        data class Jmap(val url: String) : ProtocolSwitchTarget
+        data object Imap : ProtocolSwitchTarget
+    }
+
+    sealed interface ProtocolSwitchState {
+        data object Idle : ProtocolSwitchState
+        data class Checking(val toImap: Boolean) : ProtocolSwitchState
+        data class NeedUrl(val url: String, val hasError: Boolean) : ProtocolSwitchState
+        data class ConfirmDiscard(val target: ProtocolSwitchTarget) : ProtocolSwitchState
+        data object ImapValidationFailed : ProtocolSwitchState
+    }
 
     enum class AvatarType {
         MONOGRAM,
@@ -40,6 +56,10 @@ internal interface GeneralSettingsContract {
         data class OnAvatarImagePicked(val uri: Uri) : Event
         data object OnManageFoldersSelected : Event
         data object OnAccountIdClick : Event
+        data class OnProtocolChange(val protocolId: String) : Event
+        data class OnJmapUrlSubmit(val url: String) : Event
+        data class OnProtocolSwitchConfirm(val target: ProtocolSwitchTarget) : Event
+        data object OnProtocolSwitchDismiss : Event
 
         data object OnBackPressed : Event
     }
@@ -49,6 +69,7 @@ internal interface GeneralSettingsContract {
         object OpenAvatarImagePicker : Effect
         object OpenManageFolders : Effect
         data class CopyAccountId(val accountId: String) : Effect
+        data class ProtocolSwitched(val target: ProtocolSwitchTarget) : Effect
     }
 
     interface Validator {

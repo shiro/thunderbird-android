@@ -4,6 +4,7 @@ import androidx.compose.runtime.Stable
 import net.thunderbird.core.ui.contract.mvi.UnidirectionalViewModel
 import net.thunderbird.core.ui.setting.SettingValue.Select.SelectOption
 import net.thunderbird.core.ui.setting.Settings
+import net.thunderbird.feature.push.PushTransportStatus
 
 @Suppress("standard:max-line-length")
 interface FetchingMailSettingsContract {
@@ -22,6 +23,8 @@ interface FetchingMailSettingsContract {
         val eraseDeletedMessageOnServer: SelectOption,
         val maxFolderToCheckWithPush: SelectOption,
         val refreshIdleConnection: SelectOption,
+        val pushStatus: PushTransportStatus? = null,
+        val isJmap: Boolean = false,
     )
 
     sealed interface Event {

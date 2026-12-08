@@ -44,3 +44,14 @@
 # Moshi uses reflection to read field types. R8 can rewrite List/Map to ArrayList/HashMap,
 # which breaks Moshi's collection interface requirement.
 -keep class com.fsck.k9.controller.MessagingControllerCommands$* { *; }
+
+# JMAP client (rs.ltt.jmap): entities and method calls are (de)serialized via Gson reflection and annotations
+-keep class rs.ltt.jmap.** { *; }
+-keepattributes Signature, *Annotation*, InnerClasses, EnclosingMethod
+-dontwarn lombok.**
+-dontwarn org.joda.convert.**
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
+-keep class * implements com.google.gson.TypeAdapterFactory
+-keep class * implements com.google.gson.JsonSerializer
+-keep class * implements com.google.gson.JsonDeserializer

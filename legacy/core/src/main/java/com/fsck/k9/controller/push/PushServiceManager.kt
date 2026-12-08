@@ -32,6 +32,9 @@ internal class PushServiceManager(private val context: Context) {
         }
     }
 
+    val isStarted: Boolean
+        get() = isServiceStarted.get()
+
     fun setServiceStarted() {
         Log.v(TAG, "PushServiceManager.setServiceStarted()")
         isServiceStarted.set(true)
@@ -51,7 +54,9 @@ internal class PushServiceManager(private val context: Context) {
                 context.startService(intent)
             }
         } catch (e: Exception) {
+            // E.g. Android 12+ doesn't allow starting a foreground service from the background
             Log.e(TAG, e, "Exception while trying to start PushService")
+            isServiceStarted.set(false)
         }
     }
 

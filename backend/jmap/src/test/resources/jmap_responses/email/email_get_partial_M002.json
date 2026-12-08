@@ -1,0 +1,87 @@
+{
+  "methodResponses": [
+    [
+      "Email/get",
+      {
+        "state": "50",
+        "list": [
+          {
+            "id": "M002",
+            "blobId": "B002",
+            "keywords": {},
+            "size": 365,
+            "receivedAt": "2020-01-11T12:00:00Z",
+            "headers": [
+              {
+                "name": "From",
+                "value": " Bob <bob@domain.example>"
+              },
+              {
+                "name": "Subject",
+                "value": " Re: Hello there"
+              },
+              {
+                "name": "Content-Type",
+                "value": " multipart/mixed; boundary=\"b1\""
+              }
+            ],
+            "bodyStructure": {
+              "type": "multipart/mixed",
+              "headers": [
+                {
+                  "name": "Content-Type",
+                  "value": " multipart/mixed; boundary=\"b1\""
+                }
+              ],
+              "subParts": [
+                {
+                  "partId": "1",
+                  "blobId": "B002-1",
+                  "size": 38,
+                  "type": "text/plain",
+                  "headers": [
+                    {
+                      "name": "Content-Type",
+                      "value": " text/plain; charset=UTF-8"
+                    }
+                  ]
+                },
+                {
+                  "partId": "2",
+                  "blobId": "B002-2",
+                  "size": 300,
+                  "type": "application/pdf",
+                  "headers": [
+                    {
+                      "name": "Content-Type",
+                      "value": " application/pdf"
+                    },
+                    {
+                      "name": "Content-Disposition",
+                      "value": " attachment; filename=\"doc.pdf\""
+                    },
+                    {
+                      "name": "Content-Transfer-Encoding",
+                      "value": " base64"
+                    }
+                  ]
+                }
+              ]
+            },
+            "bodyValues": {
+              "1": {
+                "value": "Hi Alice,\n\nI've received your message.",
+                "isEncodingProblem": false,
+                "isTruncated": false
+              }
+            }
+          }
+        ],
+        "notFound": [],
+        "accountId": "test@example.com"
+      },
+      "0"
+    ]
+  ],
+  "sessionState": "0"
+}

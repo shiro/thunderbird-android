@@ -4,6 +4,9 @@ import assertk.assertThat
 import assertk.assertions.isFalse
 import com.fsck.k9.K9RobolectricTest
 import com.fsck.k9.backend.BackendManager
+import com.fsck.k9.controller.push.FakePushTransportManager
+import com.fsck.k9.controller.push.PushHealthTracker
+import kotlin.time.Clock
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.core.featureflag.FeatureFlagResult
@@ -43,6 +46,7 @@ class MessagingControllerRemovedAccountTest : K9RobolectricTest() {
         FakeOutboxFolderManager(OUTBOX_FOLDER_ID),
         accountManager,
         mock(),
+        PushHealthTracker(FakePushTransportManager(), Clock.System),
     )
 
     @After

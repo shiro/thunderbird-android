@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ForbiddenComment:CommandSync.kt:CommandSync$// FIXME: Add sort parameter</ID>
     <ID>ReturnCount:JmapAccountDiscovery.kt:JmapAccountDiscovery$fun discover: JmapDiscoveryResult</ID>
     <ID>SwallowedException:JmapAccountDiscovery.kt:JmapAccountDiscovery$e: EndpointNotFoundException</ID>
     <ID>SwallowedException:JmapAccountDiscovery.kt:JmapAccountDiscovery$e: UnauthorizedException</ID>

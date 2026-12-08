@@ -128,13 +128,15 @@ internal fun LazyListScope.incomingFormItems(
         }
     }
 
-    item {
-        ClientCertificateInput(
-            alias = state.clientCertificateAlias,
-            onValueChange = { onEvent(Event.ClientCertificateChanged(it)) },
-            label = stringResource(id = R.string.account_server_settings_client_certificate_label),
-            contentPadding = defaultItemPadding(),
-        )
+    if (state.protocolType != IncomingProtocolType.JMAP) {
+        item {
+            ClientCertificateInput(
+                alias = state.clientCertificateAlias,
+                onValueChange = { onEvent(Event.ClientCertificateChanged(it)) },
+                label = stringResource(id = R.string.account_server_settings_client_certificate_label),
+                contentPadding = defaultItemPadding(),
+            )
+        }
     }
 
     if (state.protocolType == IncomingProtocolType.IMAP) {

@@ -138,6 +138,9 @@
     <string name="account_settings_push_advanced_title">Advanced</string>
 
     <string name="account_settings_push_limit_label">Max folders to check with push</string>
+    <string name="account_settings_push_status_unifiedpush">Push: UnifiedPush (<xliff:g id="distributor">%1$s</xliff:g>)</string>
+    <string name="account_settings_push_status_direct">Push: direct connection</string>
+    <string name="account_settings_push_status_direct_no_distributor">Push: direct connection (no UnifiedPush app)</string>
     <string name="account_settings_push_limit_5">5 folders</string>
     <string name="account_settings_push_limit_10">10 folders</string>
     <string name="account_settings_push_limit_25">25 folders</string>
@@ -148,6 +151,7 @@
     <string name="account_settings_push_limit_1000">1000 folders</string>
 
     <string name="account_settings_idle_refresh_period_label">Refresh IDLE connection</string>
+    <string name="account_settings_push_keepalive_label">Push keepalive interval</string>
     <string name="account_settings_idle_refresh_period_2min">Every 2 minutes</string>
     <string name="account_settings_idle_refresh_period_3min">Every 3 minutes</string>
     <string name="account_settings_idle_refresh_period_6min">Every 6 minutes</string>
@@ -206,4 +210,19 @@
     <string name="account_settings_fetching_and_data_limits">Fetching &amp; data limits</string>
     <string name="account_settings_fetching_and_data_limits_description">Frequency and sync limits</string>
 
+
+    <string name="account_settings_general_protocol_title">Protocol</string>
+    <string name="account_settings_switch_to_jmap_checking">Looking for a JMAP server…</string>
+    <string name="account_settings_switch_to_jmap_url_title">JMAP server</string>
+    <string name="account_settings_switch_to_jmap_url_message">No JMAP server was found automatically. Enter the JMAP server URL.</string>
+    <string name="account_settings_switch_to_jmap_url_label">JMAP server URL</string>
+    <string name="account_settings_switch_to_jmap_url_error">Could not connect to a JMAP server at this address with your credentials.</string>
+    <string name="account_settings_switch_to_jmap_warning_title">Discard pending changes?</string>
+    <string name="account_settings_switch_to_jmap_warning_message">This account has changes that have not been synchronized with the server yet. Switching protocol will discard them. Messages in the Outbox will be sent using the new protocol.</string>
+    <string name="account_settings_switch_to_jmap_confirm">Switch and discard</string>
+    <string name="account_settings_switch_to_jmap_done">Switched to JMAP. Synchronizing…</string>
+    <string name="account_settings_switch_to_imap_checking">Checking IMAP and SMTP server settings…</string>
+    <string name="account_settings_switch_to_imap_error_title">IMAP server</string>
+    <string name="account_settings_switch_to_imap_error_message">Could not connect to the IMAP and SMTP servers with your credentials. The account was not changed.</string>
+    <string name="account_settings_switch_to_imap_done">Switched to IMAP. Synchronizing…</string>
 </resources>

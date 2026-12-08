@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="push_distributor_prompt_title">Use UnifiedPush for new mail?</string>
+    <string name="push_distributor_prompt_text">Your mail server can notify you of new mail through <xliff:g id="distributor">%1$s</xliff:g>, so this app doesn\'t need to keep its own connection to the server open. This saves battery.</string>
+    <string name="push_distributor_prompt_text_choice">Your mail server can notify you of new mail through a UnifiedPush app, so this app doesn\'t need to keep its own connection to the server open. This saves battery. Choose the app to use:</string>
+    <string name="push_distributor_prompt_decline">Don\'t use</string>
+    <string name="push_distributor_prompt_use">Use</string>
+    <string name="push_background_work_notification">Checking for new mail…</string>
+</resources>

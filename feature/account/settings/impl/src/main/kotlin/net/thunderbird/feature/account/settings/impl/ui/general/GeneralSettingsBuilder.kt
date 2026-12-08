@@ -6,6 +6,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import net.thunderbird.components.core.outcome.fold
+import net.thunderbird.core.common.mail.Protocols
 import net.thunderbird.core.common.resources.StringsResourceManager
 import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
@@ -82,6 +83,7 @@ internal class GeneralSettingsBuilder(
         settings += name(name = state.name.value)
         settings += color(color = state.color.value ?: 0)
 
+        state.protocol?.let { settings += protocol(it) }
         settings += manageFolderVisibilityAndSort(onEvent)
         settings += accountId(accountId, onEvent)
 
@@ -258,6 +260,27 @@ internal class GeneralSettingsBuilder(
         is Avatar.Icon -> options.first { it.id == AVATAR_ICON_ID }
     }
 
+    private fun protocol(value: SettingValue.Select.SelectOption): Setting = SettingValue.Select(
+        id = GeneralSettingId.PROTOCOL,
+        title = { resources.stringResource(R.string.account_settings_general_protocol_title) },
+        description = { null },
+        icon = { null },
+        displayValueAsSecondaryText = true,
+        value = value,
+        options = protocolOptions(value),
+    )
+
+    private fun protocolOptions(
+        current: SettingValue.Select.SelectOption,
+    ): ImmutableList<SettingValue.Select.SelectOption> {
+        val options = mutableListOf(
+            SettingValue.Select.SelectOption(id = Protocols.IMAP, title = { PROTOCOL_IMAP }),
+            SettingValue.Select.SelectOption(id = Protocols.JMAP, title = { PROTOCOL_JMAP }),
+        )
+        if (current.id == Protocols.POP3) options.add(0, current)
+        return options.toImmutableList()
+    }
+
     private fun manageFolderVisibilityAndSort(onEvent: (Event) -> Unit): Setting =
         SettingValue.ActionText(
             id = GeneralSettingId.FOLDER_VISIBILITY_AND_SORT,
@@ -284,5 +307,7 @@ internal class GeneralSettingsBuilder(
         const val AVATAR_MONOGRAM_ID = "avatar_monogram"
         const val AVATAR_IMAGE_ID = "avatar_image"
         const val AVATAR_ICON_ID = "avatar_icon"
+        const val PROTOCOL_IMAP = "IMAP"
+        const val PROTOCOL_JMAP = "JMAP"
     }
 }

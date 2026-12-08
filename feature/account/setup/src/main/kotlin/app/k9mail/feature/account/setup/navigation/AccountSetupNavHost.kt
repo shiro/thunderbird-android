@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import app.k9mail.feature.account.common.domain.AccountDomainContract
 import app.k9mail.feature.account.common.domain.entity.IncomingProtocolType
 import app.k9mail.feature.account.server.validation.ui.IncomingServerValidationViewModel
 import app.k9mail.feature.account.server.validation.ui.OutgoingServerValidationViewModel
@@ -47,6 +48,7 @@ fun AccountSetupNavHost(
     skipToIncomingValidation: Boolean = false,
 ) {
     val navController = rememberNavController()
+    val accountStateRepository: AccountDomainContract.AccountStateRepository = koinInject()
     var isAutomaticConfig by rememberSaveable { mutableStateOf(skipToIncomingValidation) }
     var hasSpecialFolders by rememberSaveable { mutableStateOf(false) }
 
@@ -91,7 +93,19 @@ fun AccountSetupNavHost(
         composable(route = NESTED_NAVIGATION_INCOMING_SERVER_VALIDATION) {
             ServerValidationScreen(
                 onNext = {
-                    if (isAutomaticConfig) {
+                    val incoming = accountStateRepository.getState().incomingServerSettings
+                    if (incoming != null && incoming.type == IncomingProtocolType.JMAP.defaultName) {
+                        // JMAP has no separate outgoing server; sending is done by the JMAP backend.
+                        accountStateRepository.setOutgoingServerSettings(incoming)
+                        hasSpecialFolders = false
+                        navController.navigate(NESTED_NAVIGATION_DISPLAY_OPTIONS) {
+                            if (isAutomaticConfig) {
+                                popUpTo(NESTED_NAVIGATION_AUTO_CONFIG)
+                            } else {
+                                popUpTo(NESTED_NAVIGATION_INCOMING_SERVER_CONFIG)
+                            }
+                        }
+                    } else if (isAutomaticConfig) {
                         navController.navigate(NESTED_NAVIGATION_OUTGOING_SERVER_VALIDATION) {
                             popUpTo(NESTED_NAVIGATION_AUTO_CONFIG)
                         }

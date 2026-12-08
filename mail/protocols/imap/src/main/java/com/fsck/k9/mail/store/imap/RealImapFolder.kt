@@ -287,6 +287,41 @@ internal class RealImapFolder(
         }
     }
 
+    @Throws(MessagingException::class)
+    override fun rename(newServerId: String) {
+        val newFolder = RealImapFolder(internalImapStore, connectionManager, newServerId, folderNameCodec, logger)
+        executeFolderCommand {
+            val oldName = ImapUtility.encodeString(encodedName)
+            val newName = ImapUtility.encodeString(newFolder.encodedName)
+            "RENAME $oldName $newName"
+        }
+    }
+
+    @Throws(MessagingException::class)
+    override fun delete() {
+        executeFolderCommand { "DELETE ${ImapUtility.encodeString(encodedName)}" }
+    }
+
+    /**
+     * Executes a command that doesn't require this folder to be selected. Negative responses are propagated as
+     * [NegativeImapResponseException].
+     */
+    private fun executeFolderCommand(buildCommand: () -> String) {
+        val connection = synchronized(this) {
+            this.connection ?: connectionManager.getConnection()
+        }
+
+        try {
+            connection.executeSimpleCommand(buildCommand())
+        } catch (ioe: IOException) {
+            throw ioExceptionHandler(this.connection, ioe)
+        } finally {
+            if (this.connection == null) {
+                connectionManager.releaseConnection(connection)
+            }
+        }
+    }
+
     /**
      * Copies the given messages to the specified folder.
      *

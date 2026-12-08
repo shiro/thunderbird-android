@@ -8,6 +8,7 @@ enum class IncomingProtocolType(
 ) {
     IMAP("imap", ConnectionSecurity.TLS),
     POP3("pop3", ConnectionSecurity.TLS),
+    JMAP("jmap", ConnectionSecurity.TLS),
     ;
 
     companion object {
@@ -25,9 +26,21 @@ enum class IncomingProtocolType(
     }
 }
 
+private const val JMAP_HTTPS_PORT = 443L
+private const val JMAP_HTTP_PORT = 80L
+
 fun IncomingProtocolType.toDefaultPort(connectionSecurity: ConnectionSecurity): Long {
     return when (this) {
         IncomingProtocolType.IMAP -> connectionSecurity.toImapDefaultPort()
+
         IncomingProtocolType.POP3 -> connectionSecurity.toPop3DefaultPort()
+
+        IncomingProtocolType.JMAP -> if (connectionSecurity ==
+            ConnectionSecurity.TLS
+        ) {
+            JMAP_HTTPS_PORT
+        } else {
+            JMAP_HTTP_PORT
+        }
     }
 }

@@ -1,12 +1,16 @@
 package net.thunderbird.feature.account.settings.impl.ui.fetchingMail
 
 import kotlinx.collections.immutable.toImmutableList
+import net.thunderbird.components.ui.bolt.atom.text.TextBodyMedium
 import net.thunderbird.core.common.resources.StringsResourceManager
 import net.thunderbird.core.ui.setting.Setting
+import net.thunderbird.core.ui.setting.SettingDecoration
 import net.thunderbird.core.ui.setting.SettingValue
 import net.thunderbird.core.ui.setting.SettingValue.Select.SelectOption
 import net.thunderbird.core.ui.setting.Settings
+import net.thunderbird.core.ui.setting.component.list.item.SettingItemLayout
 import net.thunderbird.feature.account.settings.R
+import net.thunderbird.feature.push.PushTransportStatus
 
 @Suppress("TooManyFunctions")
 internal class FetchingMailSettingsBuilder(
@@ -23,12 +27,16 @@ internal class FetchingMailSettingsBuilder(
         settings += syncMessageFrom(value = state.syncMessageFrom)
         settings += fetchMessageUpTo(value = state.fetchMessageUpTo)
         settings += folderPollFrequency(value = state.folderPollFrequency)
+        state.pushStatus?.let { settings += pushStatus(it) }
         settings += syncServerDeletions(value = state.syncServerDeletions)
         settings += markAsReadWhenDeleted(value = state.markAsReadWhenDeleted)
         settings += whenIDeleteAMessage(value = state.whenIDeleteAMessage)
-        settings += eraseDeletedMessageOnServer(
-            value = state.eraseDeletedMessageOnServer,
-        )
+        // JMAP has no expunge
+        if (!state.isJmap) {
+            settings += eraseDeletedMessageOnServer(
+                value = state.eraseDeletedMessageOnServer,
+            )
+        }
         settings += incomingServer(onEvent = onEvent)
         settings += advanced(onEvent = onEvent)
 
@@ -40,8 +48,11 @@ internal class FetchingMailSettingsBuilder(
         onEvent: (FetchingMailSettingsContract.Event) -> Unit,
     ): Settings {
         val settings = mutableListOf<Setting>()
-        settings += maxFolderToCheckWithPush(value = state.maxFolderToCheckWithPush)
-        settings += refreshIdleConnection(value = state.refreshIdleConnection)
+        // One JMAP push connection covers all folders
+        if (!state.isJmap) {
+            settings += maxFolderToCheckWithPush(value = state.maxFolderToCheckWithPush)
+        }
+        settings += refreshIdleConnection(value = state.refreshIdleConnection, isJmap = state.isJmap)
         return settings.toImmutableList()
     }
 
@@ -84,6 +95,27 @@ internal class FetchingMailSettingsBuilder(
         value = value,
         options = fetchingMailSettingsOptionsMapper.folderPollFrequencyOptions(),
     )
+
+    private fun pushStatus(status: PushTransportStatus): Setting {
+        val text = when (status) {
+            is PushTransportStatus.UnifiedPush -> {
+                resources.stringResource(R.string.account_settings_push_status_unifiedpush, status.distributorName)
+            }
+
+            PushTransportStatus.DirectConnection -> {
+                resources.stringResource(R.string.account_settings_push_status_direct)
+            }
+
+            PushTransportStatus.DirectConnectionNoDistributor -> {
+                resources.stringResource(R.string.account_settings_push_status_direct_no_distributor)
+            }
+        }
+        return SettingDecoration.Custom(id = FetchingMailSettingsId.PUSH_STATUS) { modifier ->
+            SettingItemLayout(onClick = null, icon = null, modifier = modifier) {
+                TextBodyMedium(text = text)
+            }
+        }
+    }
 
     private fun syncServerDeletions(value: Boolean): Setting = SettingValue.Switch(
         id = FetchingMailSettingsId.SYNC_SERVER_DELETIONS,
@@ -148,9 +180,17 @@ internal class FetchingMailSettingsBuilder(
         options = fetchingMailSettingsOptionsMapper.maxFolderToCheckWithPushOptions(),
     )
 
-    private fun refreshIdleConnection(value: SelectOption): Setting = SettingValue.Select(
+    private fun refreshIdleConnection(value: SelectOption, isJmap: Boolean): Setting = SettingValue.Select(
         id = FetchingMailSettingsId.REFRESH_IDLE_CONNECTION,
-        title = { resources.stringResource(R.string.account_settings_idle_refresh_period_label) },
+        title = {
+            resources.stringResource(
+                if (isJmap) {
+                    R.string.account_settings_push_keepalive_label
+                } else {
+                    R.string.account_settings_idle_refresh_period_label
+                },
+            )
+        },
         description = { null },
         icon = { null },
         displayValueAsSecondaryText = true,

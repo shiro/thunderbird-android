@@ -10,4 +10,25 @@
         app:showAsAction="never"
         />
 
+    <item
+        android:id="@+id/create_subfolder"
+        android:title="@string/create_subfolder_action"
+        android:visible="false"
+        app:showAsAction="never"
+        />
+
+    <item
+        android:id="@+id/rename_folder"
+        android:title="@string/rename_folder_action"
+        android:visible="false"
+        app:showAsAction="never"
+        />
+
+    <item
+        android:id="@+id/delete_folder"
+        android:title="@string/delete_folder_action"
+        android:visible="false"
+        app:showAsAction="never"
+        />
+
 </menu>

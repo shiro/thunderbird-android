@@ -135,6 +135,36 @@ class IncomingServerSettingsViewModelTest {
     }
 
     @Test
+    fun `should derive security and port from URL when ServerChanged for JMAP`() = runMviTest {
+        val initialState = State(protocolType = IncomingProtocolType.JMAP)
+        eventStateTest(
+            viewModel = createTestSubject(initialState),
+            initialState = initialState,
+            event = Event.ServerChanged("http://mail.example.org:8080"),
+            expectedState = initialState.copy(
+                server = StringInputField(value = "http://mail.example.org:8080"),
+                security = ConnectionSecurity.None,
+                port = NumberInputField(value = 8080L),
+            ),
+        )
+    }
+
+    @Test
+    fun `should use default https port when URL has none for JMAP`() = runMviTest {
+        val initialState = State(protocolType = IncomingProtocolType.JMAP)
+        eventStateTest(
+            viewModel = createTestSubject(initialState),
+            initialState = initialState,
+            event = Event.ServerChanged("https://mail.example.org/jmap"),
+            expectedState = initialState.copy(
+                server = StringInputField(value = "https://mail.example.org/jmap"),
+                security = ConnectionSecurity.TLS,
+                port = NumberInputField(value = 443L),
+            ),
+        )
+    }
+
+    @Test
     fun `should change security and port when SecurityChanged event is received`() = runMviTest {
         val initialState = State()
         eventStateTest(

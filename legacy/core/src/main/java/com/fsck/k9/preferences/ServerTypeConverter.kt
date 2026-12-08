@@ -10,6 +10,7 @@ internal object ServerTypeConverter {
     fun fromServerSettingsType(serverSettingsType: String): String = when (serverSettingsType) {
         Protocols.IMAP -> "IMAP"
         Protocols.POP3 -> "POP3"
+        Protocols.JMAP -> "JMAP"
         Protocols.SMTP -> "SMTP"
         else -> throw AssertionError("Unsupported type: $serverSettingsType")
     }

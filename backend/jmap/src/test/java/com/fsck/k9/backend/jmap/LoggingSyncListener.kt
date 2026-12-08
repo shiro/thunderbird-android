@@ -57,15 +57,15 @@ class LoggingSyncListener : SyncListener {
     }
 
     override fun syncNewMessage(folderServerId: String, messageServerId: String, isOldMessage: Boolean) {
-        throw UnsupportedOperationException("not implemented")
+        events.add(SyncListenerEvent.SyncNewMessage(folderServerId, messageServerId, isOldMessage))
     }
 
     override fun syncRemovedMessage(folderServerId: String, messageServerId: String) {
-        throw UnsupportedOperationException("not implemented")
+        events.add(SyncListenerEvent.SyncRemovedMessage(folderServerId, messageServerId))
     }
 
     override fun syncFlagChanged(folderServerId: String, messageServerId: String) {
-        throw UnsupportedOperationException("not implemented")
+        events.add(SyncListenerEvent.SyncFlagChanged(folderServerId, messageServerId))
     }
 
     override fun syncFinished(folderServerId: String) {
@@ -91,4 +91,12 @@ sealed class SyncListenerEvent {
     ) : SyncListenerEvent()
 
     data class SyncProgress(val folderServerId: String, val completed: Int, val total: Int) : SyncListenerEvent()
+    data class SyncNewMessage(
+        val folderServerId: String,
+        val messageServerId: String,
+        val isOldMessage: Boolean,
+    ) : SyncListenerEvent()
+
+    data class SyncRemovedMessage(val folderServerId: String, val messageServerId: String) : SyncListenerEvent()
+    data class SyncFlagChanged(val folderServerId: String, val messageServerId: String) : SyncListenerEvent()
 }

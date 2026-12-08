@@ -1,6 +1,7 @@
 package app.k9mail.feature.account.server.validation.domain.usecase
 
 import app.k9mail.feature.account.server.validation.domain.ServerValidationDomainContract
+import com.fsck.k9.backend.jmap.JmapServerSettingsValidator
 import com.fsck.k9.mail.ServerSettings
 import com.fsck.k9.mail.oauth.AuthStateStorage
 import com.fsck.k9.mail.server.ServerSettingsValidationResult
@@ -14,6 +15,7 @@ class ValidateServerSettings(
     private val imapValidator: ServerSettingsValidator,
     private val pop3Validator: ServerSettingsValidator,
     private val smtpValidator: ServerSettingsValidator,
+    private val jmapValidator: ServerSettingsValidator = JmapServerSettingsValidator(),
     private val coroutineDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ServerValidationDomainContract.UseCase.ValidateServerSettings {
     override suspend fun execute(settings: ServerSettings): ServerSettingsValidationResult {
@@ -22,6 +24,8 @@ class ValidateServerSettings(
                 "imap" -> imapValidator.checkServerSettings(settings, authStateStorage)
 
                 "pop3" -> pop3Validator.checkServerSettings(settings, authStateStorage)
+
+                "jmap" -> jmapValidator.checkServerSettings(settings, authStateStorage)
 
                 "smtp" -> smtpValidator.checkServerSettings(settings, authStateStorage)
 

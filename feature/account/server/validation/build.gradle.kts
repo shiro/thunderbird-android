@@ -21,6 +21,7 @@ dependencies {
     implementation(projects.core.common)
 
     implementation(projects.mail.common)
+    implementation(projects.backend.jmap)
     implementation(projects.mail.protocols.imap)
     implementation(projects.mail.protocols.pop3)
     implementation(projects.mail.protocols.smtp)

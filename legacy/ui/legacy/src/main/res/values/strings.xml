@@ -795,6 +795,23 @@
     <string name="dialog_confirm_clear_local_folder_title">Clear local messages?</string>
     <string name="dialog_confirm_clear_local_folder_message">This will remove all local messages from the folder. No messages will be deleted from the server.</string>
     <string name="dialog_confirm_clear_local_folder_action">Clear messages</string>
+    <string name="create_folder_action">Create folder</string>
+    <string name="create_subfolder_action">Create subfolder</string>
+    <string name="rename_folder_action">Rename folder</string>
+    <string name="delete_folder_action">Delete folder</string>
+    <string name="folder_name_hint">Folder name</string>
+    <string name="dialog_create_folder_title">Create folder</string>
+    <string name="dialog_create_folder_action">Create</string>
+    <string name="dialog_rename_folder_title">Rename folder</string>
+    <string name="dialog_rename_folder_action">Rename</string>
+    <string name="dialog_confirm_delete_folder_title">Delete folder?</string>
+    <string name="dialog_confirm_delete_folder_message">This will delete the folder <xliff:g id="folder_name">%s</xliff:g> on the server. Depending on the server, messages in it may be deleted as well.</string>
+    <string name="dialog_confirm_delete_folder_action">Delete</string>
+    <string name="folder_created">Folder created</string>
+    <string name="folder_renamed">Folder renamed</string>
+    <string name="folder_deleted">Folder deleted</string>
+    <string name="folder_operation_failed">Folder operation failed</string>
+    <string name="folder_operation_failed_with_reason">Folder operation failed: <xliff:g id="error">%s</xliff:g></string>
 
     <string name="dialog_confirm_delete_title">Confirm deletion</string>
     <string name="dialog_confirm_delete_message">Do you want to delete this message?</string>

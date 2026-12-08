@@ -23,11 +23,14 @@ import com.fsck.k9.mail.CertificateChainException;
 import com.fsck.k9.mail.CertificateValidationException;
 import net.thunderbird.core.common.mail.Flag;
 import net.thunderbird.core.common.exception.MessagingException;
+import com.fsck.k9.controller.push.FakePushTransportManager;
+import com.fsck.k9.controller.push.PushHealthTracker;
 import com.fsck.k9.mailstore.ExistingSmimeMessageDecryptor;
 import com.fsck.k9.mailstore.LocalFolder;
 import com.fsck.k9.mailstore.LocalMessage;
 import com.fsck.k9.mailstore.LocalStore;
 import com.fsck.k9.mailstore.LocalStoreProvider;
+import app.k9mail.legacy.mailstore.ListenableMessageStore;
 import app.k9mail.legacy.mailstore.MessageStoreManager;
 import com.fsck.k9.mailstore.OutboxState;
 import com.fsck.k9.mailstore.OutboxStateRepository;
@@ -35,6 +38,7 @@ import com.fsck.k9.mailstore.SaveMessageDataCreator;
 import com.fsck.k9.mailstore.SendState;
 import com.fsck.k9.notification.NotificationController;
 import com.fsck.k9.notification.NotificationStrategy;
+import kotlin.time.Clock;
 import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.components.core.logging.testing.TestLogger;
 import net.thunderbird.components.core.outcome.Outcome;
@@ -62,6 +66,8 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.shadows.ShadowLog;
 
 import static java.util.Collections.emptyList;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.ArgumentMatchers.eq;
@@ -166,7 +172,8 @@ public class MessagingControllerTest extends K9RobolectricTest {
             notificationManager,
             fakeOutboxFolderManager,
             accountManager,
-            mock(ExistingSmimeMessageDecryptor.class)
+            mock(ExistingSmimeMessageDecryptor.class),
+            new PushHealthTracker(new FakePushTransportManager(), Clock.System.INSTANCE)
         );
 
         configureAccount();
@@ -192,6 +199,61 @@ public class MessagingControllerTest extends K9RobolectricTest {
         controller.clearFolderSynchronous(accountId, FOLDER_ID);
 
         verify(localFolder).clearAllMessages();
+    }
+
+    @Test
+    public void supportsFolderSubscriptions_shouldUseBackendCapability() {
+        when(backend.getSupportsMove()).thenReturn(true);
+        when(backend.getSupportsFolderSubscriptions()).thenReturn(false);
+
+        assertFalse(controller.supportsFolderSubscriptions(accountId));
+    }
+
+    @Test
+    public void supportsFolderManagement_shouldUseBackendCapability() {
+        when(backend.getSupportsFolderManagement()).thenReturn(true);
+
+        assertTrue(controller.supportsFolderManagement(accountId));
+    }
+
+    @Test
+    public void createFolderSynchronous_shouldCreateFolderAndRefreshFolderList() throws MessagingException {
+        controller.createFolderSynchronous(accountId, "New", null);
+
+        InOrder inOrder = inOrder(backend);
+        inOrder.verify(backend).createFolder("New", null);
+        inOrder.verify(backend).refreshFolderList();
+    }
+
+    @Test
+    public void createFolderSynchronous_withParent_shouldPassParentServerId() throws MessagingException {
+        configureMessageStore();
+
+        controller.createFolderSynchronous(accountId, "New", FOLDER_ID);
+
+        verify(backend).createFolder("New", FOLDER_NAME);
+    }
+
+    @Test
+    public void renameFolderSynchronous_shouldRenameFolderAndRefreshFolderList() throws MessagingException {
+        configureMessageStore();
+
+        controller.renameFolderSynchronous(accountId, FOLDER_ID, "Renamed");
+
+        InOrder inOrder = inOrder(backend);
+        inOrder.verify(backend).renameFolder(FOLDER_NAME, "Renamed");
+        inOrder.verify(backend).refreshFolderList();
+    }
+
+    @Test
+    public void deleteFolderSynchronous_shouldDeleteFolderAndRefreshFolderList() throws MessagingException {
+        configureMessageStore();
+
+        controller.deleteFolderSynchronous(accountId, FOLDER_ID);
+
+        InOrder inOrder = inOrder(backend);
+        inOrder.verify(backend).deleteFolder(FOLDER_NAME);
+        inOrder.verify(backend).refreshFolderList();
     }
 
     @Test
@@ -437,6 +499,12 @@ public class MessagingControllerTest extends K9RobolectricTest {
         account = FakeLegacyAccount.create(accountId, null, 0);
         when(accountManager.findById(accountId)).thenReturn(account);
         when(accountManager.findAll()).thenReturn(Collections.singletonList(account));
+    }
+
+    private void configureMessageStore() {
+        ListenableMessageStore messageStore = mock(ListenableMessageStore.class);
+        when(messageStore.getFolderServerId(FOLDER_ID)).thenReturn(FOLDER_NAME);
+        when(messageStoreManager.getMessageStore(accountId)).thenReturn(messageStore);
     }
 
     private void configureLocalStore() throws MessagingException {

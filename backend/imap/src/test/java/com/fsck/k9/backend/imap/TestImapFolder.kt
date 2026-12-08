@@ -189,7 +189,24 @@ open class TestImapFolder(override val serverId: String) : ImapFolder {
         throw UnsupportedOperationException("not implemented")
     }
 
+    var createResult: Boolean = true
+    var wasCreated: Boolean = false
+        private set
+    var renamedTo: String? = null
+        private set
+    var wasDeleted: Boolean = false
+        private set
+
     override fun create(folderType: FolderType): Boolean {
-        throw UnsupportedOperationException("not implemented")
+        wasCreated = createResult
+        return createResult
+    }
+
+    override fun rename(newServerId: String) {
+        renamedTo = newServerId
+    }
+
+    override fun delete() {
+        wasDeleted = true
     }
 }

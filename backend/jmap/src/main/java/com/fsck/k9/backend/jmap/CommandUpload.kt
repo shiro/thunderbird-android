@@ -34,7 +34,7 @@ class CommandUpload(
         return importEmailBlob(uploadResponse, folderServerId)
     }
 
-    private fun uploadMessageAsBlob(message: Message): JmapUploadResponse {
+    internal fun uploadMessageAsBlob(message: Message): JmapUploadResponse {
         val session = jmapClient.session.get()
         val uploadUrl = session.getUploadUrl(accountId)
 

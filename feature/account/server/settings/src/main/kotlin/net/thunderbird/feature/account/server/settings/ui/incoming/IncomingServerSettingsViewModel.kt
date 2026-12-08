@@ -28,7 +28,7 @@ open class IncomingServerSettingsViewModel(
 
             is Event.ProtocolTypeChanged -> updateProtocolType(event.protocolType)
 
-            is Event.ServerChanged -> updateState { it.copy(server = it.server.updateValue(event.server)) }
+            is Event.ServerChanged -> updateServer(event.server)
 
             is Event.SecurityChanged -> updateSecurity(event.security)
 
@@ -92,6 +92,24 @@ open class IncomingServerSettingsViewModel(
         }
     }
 
+    /** For JMAP a full URL wins: security and port are derived from it so the fields stay consistent. */
+    private fun updateServer(server: String) {
+        updateState {
+            val url = server.trim().takeIf { it.startsWith("http://") || it.startsWith("https://") }
+            if (it.protocolType != IncomingProtocolType.JMAP || url == null) {
+                return@updateState it.copy(server = it.server.updateValue(server))
+            }
+            val tls = url.startsWith("https://")
+            val port = url.substringAfter("://").substringBefore('/').substringAfterLast(':', "")
+                .toLongOrNull() ?: if (tls) HTTPS_PORT else HTTP_PORT
+            it.copy(
+                server = it.server.updateValue(server),
+                security = if (tls) ConnectionSecurity.TLS else ConnectionSecurity.None,
+                port = it.port.updateValue(port),
+            )
+        }
+    }
+
     private fun updateSecurity(security: ConnectionSecurity) {
         updateState {
             it.copy(
@@ -102,7 +120,9 @@ open class IncomingServerSettingsViewModel(
     }
 
     private fun submitConfig() = with(state.value) {
-        val serverResult = validator.validateServer(server.value)
+        val isJmapUrl = protocolType == IncomingProtocolType.JMAP &&
+            (server.value.startsWith("http://") || server.value.startsWith("https://"))
+        val serverResult = if (isJmapUrl) ValidationSuccess else validator.validateServer(server.value)
         val portResult = validator.validatePort(port.value)
         val usernameResult = validator.validateUsername(username.value)
         val passwordResult = if (authenticationType.isPasswordRequired) {
@@ -139,3 +159,6 @@ open class IncomingServerSettingsViewModel(
 
     private fun navigateNext() = emitEffect(Effect.NavigateNext)
 }
+
+private const val HTTP_PORT = 80L
+private const val HTTPS_PORT = 443L

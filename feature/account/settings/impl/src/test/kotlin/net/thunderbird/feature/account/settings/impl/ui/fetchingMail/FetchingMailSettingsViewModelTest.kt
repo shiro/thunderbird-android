@@ -69,6 +69,7 @@ internal class FetchingMailSettingsViewModelTest {
 
     private fun dummyLegacyAccount(
         accountId: AccountId,
+        incomingType: String = "imap",
     ): LegacyAccount {
         return LegacyAccount(
             id = accountId,
@@ -103,7 +104,7 @@ internal class FetchingMailSettingsViewModelTest {
                 ),
             ),
             incomingServerSettings = ServerSettings(
-                type = "imap",
+                type = incomingType,
                 host = "imap.example.com",
                 port = 993,
                 connectionSecurity = ConnectionSecurity.SSL_TLS_REQUIRED,
@@ -147,6 +148,7 @@ internal class FetchingMailSettingsViewModelTest {
         updateFetchingMailSettings = updateFetchingMailSettings,
         initialState = initialState,
         fetchingMailSettingsOptionsMapper = fetchingMailSettingsOptionsMapper,
+        getPushStatus = { flowOf(null) },
     )
 
     @Test
@@ -242,7 +244,20 @@ internal class FetchingMailSettingsViewModelTest {
 
             assertThat(maxFolderToCheckWithPush.id).isEqualTo("250")
             assertThat(refreshIdleConnection.id).isEqualTo("48")
+            assertThat(isJmap).isEqualTo(false)
         }
+    }
+
+    @Test
+    fun `should mark state as JMAP for JMAP account`() = runTest {
+        val vm = createViewModel(
+            accountId = AccountIdFactory.create(),
+            getLegacyAccount = { Outcome.success(dummyLegacyAccount(it, incomingType = "jmap")) },
+        )
+
+        advanceUntilIdle()
+
+        assertThat(vm.state.value.isJmap).isEqualTo(true)
     }
 
     @Test
@@ -263,6 +278,7 @@ internal class FetchingMailSettingsViewModelTest {
             },
             initialState = defaultState(),
             fetchingMailSettingsOptionsMapper = fetchingMailSettingsOptionsMapper,
+            getPushStatus = { flowOf(null) },
         )
 
         advanceUntilIdle()

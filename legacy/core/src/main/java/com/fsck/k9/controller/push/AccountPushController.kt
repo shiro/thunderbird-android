@@ -19,6 +19,7 @@ internal class AccountPushController(
     private val backendManager: BackendManager,
     private val pushFoldersQueryRepository: PushFoldersQueryRepository,
     private val backendPusherCallback: BackendPusherCallback,
+    private val pushHealthTracker: PushHealthTracker,
     private val accountId: AccountId,
     private val logger: Logger,
     backgroundDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -55,6 +56,7 @@ internal class AccountPushController(
     private fun stopBackendPusher() {
         backendPusher?.stop()
         backendPusher = null
+        pushHealthTracker.setDirectPushHealthy(accountId, false)
     }
 
     private fun startListeningForPushFolders() {

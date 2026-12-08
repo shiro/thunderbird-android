@@ -183,6 +183,7 @@ dependencies {
     testImplementation(projects.feature.account.api)
     testImplementation(projects.feature.account.common)
     testImplementation(projects.plugins.openpgpApiLib.openpgpApi)
+    testImplementation(projects.feature.push.internal)
     testImplementation(projects.feature.changelog.api)
     testImplementation(projects.feature.changelog.internal)
     testImplementation(projects.feature.thundermail.internal)

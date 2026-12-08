@@ -38,12 +38,18 @@ import net.thunderbird.feature.account.settings.impl.ui.sendingMail.SendingMailS
 import net.thunderbird.feature.account.settings.impl.ui.syncAndNotifications.SyncAndNotificationSettingsBuilder
 import net.thunderbird.feature.account.settings.impl.ui.syncAndNotifications.SyncAndNotificationSettingsContract
 import net.thunderbird.feature.account.settings.impl.ui.syncAndNotifications.SyncAndNotificationSettingsViewModel
+import net.thunderbird.feature.push.PushTransportManager
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 val featureAccountSettingsDiModule = module {
     single<AccountSettingsNavigation> { DefaultAccountSettingsNavigation() }
+
+    factory<UseCase.GetPushStatus> {
+        val pushTransportManager = get<PushTransportManager>()
+        UseCase.GetPushStatus { accountId -> pushTransportManager.observeStatus(accountId) }
+    }
 
     factory<UseCase.GetAccountName> {
         GetAccountName(
@@ -125,6 +131,8 @@ val featureAccountSettingsDiModule = module {
             getAccountProfile = get(),
             updateGeneralSettings = get(),
             updateAvatarImage = get(),
+            getLegacyAccount = get(),
+            protocolSwitcher = get(),
             logger = get(),
         )
     }
@@ -198,6 +206,7 @@ val featureAccountSettingsDiModule = module {
             getLegacyAccount = get(),
             updateFetchingMailSettings = get(),
             fetchingMailSettingsOptionsMapper = get(),
+            getPushStatus = get(),
         )
     }
 

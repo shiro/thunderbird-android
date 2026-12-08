@@ -17,6 +17,7 @@ import app.k9mail.legacy.message.controller.SimpleMessagingListener
 import com.fsck.k9.K9
 import com.fsck.k9.backend.BackendManager
 import com.fsck.k9.backend.api.Backend
+import com.fsck.k9.backend.api.FolderChanges
 import com.fsck.k9.backend.api.SyncConfig
 import com.fsck.k9.backend.api.SyncListener
 import com.fsck.k9.controller.ControllerExtension.ControllerInternals
@@ -31,8 +32,11 @@ import com.fsck.k9.controller.MessagingControllerCommands.PendingMoveAndMarkAsRe
 import com.fsck.k9.controller.MessagingControllerCommands.PendingMoveOrCopy
 import com.fsck.k9.controller.MessagingControllerCommands.PendingReplace
 import com.fsck.k9.controller.MessagingControllerCommands.PendingSetFlag
+import com.fsck.k9.controller.push.PushHealthTracker
+import com.fsck.k9.controller.push.isCoveredByPush
 import com.fsck.k9.core.BuildConfig
 import com.fsck.k9.helper.MutableBoolean
+import com.fsck.k9.helper.mapToSet
 import com.fsck.k9.mail.AuthType
 import com.fsck.k9.mail.AuthenticationFailedException
 import com.fsck.k9.mail.CertificateValidationException
@@ -121,6 +125,7 @@ class MessagingController internal constructor(
     outboxFolderManager: OutboxFolderManager,
     accountManager: LegacyAccountManager,
     private val existingSmimeMessageDecryptor: ExistingSmimeMessageDecryptor,
+    private val pushHealthTracker: PushHealthTracker,
 ) : MessagingControllerRegistry, MessagingControllerMailChecker {
     private val controllerThread: Thread
 
@@ -1809,7 +1814,44 @@ class MessagingController internal constructor(
     }
 
     fun supportsFolderSubscriptions(accountId: AccountId): Boolean {
-        return getBackend(accountId).supportsMove
+        return getBackend(accountId).supportsFolderSubscriptions
+    }
+
+    fun supportsFolderManagement(accountId: AccountId): Boolean {
+        val backend = getBackendOrNull(accountId)
+        return backend != null && backend.supportsFolderManagement
+    }
+
+    /**
+     * Creates a folder on the server and refreshes the local folder list.
+     *
+     * @param parentFolderId The database ID of the parent folder, or `null` to create a top-level folder.
+     */
+    @Throws(MessagingException::class)
+    fun createFolderSynchronous(accountId: AccountId, name: String, parentFolderId: Long?) {
+        val parentFolderServerId = parentFolderId?.let { getFolderServerId(accountId, it) }
+        getBackend(accountId).createFolder(name, parentFolderServerId)
+        refreshFolderListSynchronous(accountId)
+    }
+
+    /**
+     * Renames a folder on the server and refreshes the local folder list.
+     */
+    @Throws(MessagingException::class)
+    fun renameFolderSynchronous(accountId: AccountId, folderId: Long, newName: String) {
+        val folderServerId = getFolderServerId(accountId, folderId)
+        getBackend(accountId).renameFolder(folderServerId, newName)
+        refreshFolderListSynchronous(accountId)
+    }
+
+    /**
+     * Deletes a folder on the server and refreshes the local folder list.
+     */
+    @Throws(MessagingException::class)
+    fun deleteFolderSynchronous(accountId: AccountId, folderId: Long) {
+        val folderServerId = getFolderServerId(accountId, folderId)
+        getBackend(accountId).deleteFolder(folderServerId)
+        refreshFolderListSynchronous(accountId)
     }
 
     fun moveMessages(
@@ -2561,19 +2603,38 @@ class MessagingController internal constructor(
 
         sendPendingMessages(accountId, listener)
 
-        refreshFolderListIfStale(accountId)
-
         try {
             val localStore = localStoreProvider.getInstance(accountId)
-            for (folder in localStore.getPersonalNamespaces(false)) {
+            val folders = localStore.getPersonalNamespaces(false).filter { folder ->
                 folder.open()
 
                 // Never sync a folder that isn't displayed or not enabled for sync
-                if (!folder.isVisible || !folder.isSyncEnabled) {
-                    continue
-                }
+                folder.isVisible && folder.isSyncEnabled
+            }
+            // A manual check syncs all folders
+            val foldersToCheck = if (ignoreLastCheckedTime) folders else getFoldersNotCoveredByPush(accountId, folders)
+            if (foldersToCheck.isEmpty()) {
+                logger.verbose(TAG) { "No folders of account $accountId need a periodic check" }
+                return
+            }
 
-                synchronizeFolder(accountId, folder, ignoreLastCheckedTime, notify, listener, notificationState)
+            val folderChanges = if (ignoreLastCheckedTime) null else detectChangedFolders(accountId)
+            if (folderChanges?.folderListChanged == true) {
+                refreshFolderListSynchronous(accountId)
+            } else {
+                refreshFolderListIfStale(accountId)
+            }
+
+            for (folder in foldersToCheck) {
+                if (folderChanges == null || folder.serverId in folderChanges.folderServerIds) {
+                    // A changed folder is synced even if it was checked recently
+                    val ignoreLastChecked = ignoreLastCheckedTime || folderChanges != null
+                    synchronizeFolder(accountId, folder, ignoreLastChecked, notify, listener, notificationState)
+                } else {
+                    // Unchanged on the server, so it counts as checked
+                    messageStoreManager.getMessageStore(accountId)
+                        .setLastChecked(folder.databaseId, System.currentTimeMillis())
+                }
             }
         } catch (e: MessagingException) {
             logger.error(TAG, e) { "Unable to synchronize account $accountId" }
@@ -2583,6 +2644,36 @@ class MessagingController internal constructor(
 
                 clearFetchingMailNotification(accountId)
             }
+        }
+    }
+
+    /**
+     * Returns the folders that push doesn't keep up to date, so they still need a periodic check.
+     */
+    private fun getFoldersNotCoveredByPush(accountId: AccountId, folders: List<LocalFolder>): List<LocalFolder> {
+        val messageStore = messageStoreManager.getMessageStore(accountId)
+        val pushFolders = folders.filter { folder ->
+            messageStore.getFolder(folder.databaseId, FolderDetailsAccessor::isPushEnabled) == true
+        }
+        val coveredSinceMillis = pushHealthTracker.coveredSinceMillis(accountId, pushFolders.mapToSet { it.serverId })
+        val now = System.currentTimeMillis()
+
+        return folders.filterNot { folder ->
+            isCoveredByPush(folder in pushFolders, folder.lastChecked, coveredSinceMillis, now)
+        }
+    }
+
+    /**
+     * Returns `null` if all folders should be synced, e.g. when the backend doesn't support detecting changes.
+     */
+    private fun detectChangedFolders(accountId: AccountId): FolderChanges? {
+        if (isAuthenticationProblem(accountId, true)) return null
+
+        return try {
+            getBackend(accountId).detectChangedFolders()
+        } catch (e: Exception) {
+            logger.error(TAG, e) { "Couldn't detect changed folders, checking all folders" }
+            null
         }
     }
 

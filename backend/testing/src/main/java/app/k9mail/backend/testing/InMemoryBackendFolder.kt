@@ -21,7 +21,8 @@ class InMemoryBackendFolder(override var name: String, var type: FolderType) : B
     private val messageFlags = mutableMapOf<String, MutableSet<Flag>>()
     private var moreMessages: MoreMessages = MoreMessages.UNKNOWN
     private var status: String? = null
-    private var lastChecked = 0L
+    var lastChecked = 0L
+        private set
 
     override var visibleLimit: Int = 25
 

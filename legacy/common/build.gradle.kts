@@ -9,6 +9,7 @@ dependencies {
     implementation(projects.legacy.ui.legacy)
     implementation(projects.backend.imap)
     implementation(projects.backend.pop3)
+    implementation(projects.backend.jmap)
 
     implementation(projects.core.featureflag)
     implementation(projects.feature.launcher)
@@ -16,6 +17,7 @@ dependencies {
     implementation(projects.feature.account.setup)
     implementation(projects.feature.account.edit)
     implementation(projects.feature.navigation.drawer.api)
+    implementation(projects.feature.push.api)
     implementation(projects.feature.settings.import)
 
     implementation(projects.feature.widget.unread)

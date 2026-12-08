@@ -126,17 +126,84 @@ class CommandRefreshFolderListTest {
         assertMailboxState("23")
     }
 
-    private fun createCommandRefreshFolderList(vararg mockResponses: MockResponse): CommandRefreshFolderList {
+    @Test
+    fun fetchMailboxes_withSubscribedFoldersOnly_shouldSkipUnsubscribedMailboxesWithoutRole() {
+        val command = createCommandRefreshFolderList(
+            responseBodyFromResource("/jmap_responses/session/valid_session.json"),
+            responseBodyFromResource("/jmap_responses/mailbox/mailbox_get.json"),
+            subscribedFoldersOnly = true,
+        )
+
+        command.refreshFolderList()
+
+        assertFolderList("id_inbox", "id_archive", "id_drafts", "id_sent", "id_trash")
+        assertThat(backendStorage.getExtraString("jmapSubscribedFoldersOnly")).isEqualTo("true")
+    }
+
+    @Test
+    fun fetchMailboxUpdates_withSubscribedFoldersOnlyEnabled_shouldRefetchAllMailboxes() {
+        val command = createCommandRefreshFolderList(
+            responseBodyFromResource("/jmap_responses/session/valid_session.json"),
+            responseBodyFromResource("/jmap_responses/mailbox/mailbox_get.json"),
+            subscribedFoldersOnly = true,
+        )
+        createFoldersInBackendStorage(state = "23")
+
+        command.refreshFolderList()
+
+        assertFolderList("id_inbox", "id_archive", "id_drafts", "id_sent", "id_trash")
+        assertMailboxState("23")
+    }
+
+    @Test
+    fun fetchMailboxUpdates_withSubscribedFoldersOnly_shouldSkipCreatedUnsubscribedMailbox() {
+        val command = createCommandRefreshFolderList(
+            responseBodyFromResource("/jmap_responses/session/valid_session.json"),
+            responseBodyFromResource("/jmap_responses/mailbox/mailbox_changes.json"),
+            subscribedFoldersOnly = true,
+        )
+        createFoldersInBackendStorage(state = "23")
+        backendStorage.setExtraString(name = "jmapSubscribedFoldersOnly", value = "true")
+
+        command.refreshFolderList()
+
+        assertFolderList("id_inbox", "id_archive", "id_drafts", "id_sent", "id_trash")
+        assertFolderPresent(serverId = "id_trash", name = "Deleted messages", type = FolderType.TRASH)
+        assertMailboxState("42")
+    }
+
+    @Test
+    fun fetchMailboxUpdates_withSubscribedFoldersOnly_shouldApplySubscriptionChanges() {
+        val command = createCommandRefreshFolderList(
+            responseBodyFromResource("/jmap_responses/session/valid_session.json"),
+            responseBodyFromResource("/jmap_responses/mailbox/mailbox_changes_subscription_changed.json"),
+            subscribedFoldersOnly = true,
+        )
+        createFoldersInBackendStorage(state = "23")
+        backendStorage.setExtraString(name = "jmapSubscribedFoldersOnly", value = "true")
+
+        command.refreshFolderList()
+
+        assertFolderList("id_inbox", "id_archive", "id_drafts", "id_sent", "id_trash", "id_folder3")
+        assertFolderPresent(serverId = "id_folder3", name = "folder3", type = FolderType.REGULAR)
+        assertMailboxState("42")
+    }
+
+    private fun createCommandRefreshFolderList(
+        vararg mockResponses: MockResponse,
+        subscribedFoldersOnly: Boolean = false,
+    ): CommandRefreshFolderList {
         val server = createMockWebServer(*mockResponses)
-        return createCommandRefreshFolderList(server.url("/jmap/"))
+        return createCommandRefreshFolderList(server.url("/jmap/"), subscribedFoldersOnly = subscribedFoldersOnly)
     }
 
     private fun createCommandRefreshFolderList(
         baseUrl: HttpUrl,
         accountId: String = "test@example.com",
+        subscribedFoldersOnly: Boolean = false,
     ): CommandRefreshFolderList {
         val jmapClient = JmapClient("test", "test", baseUrl)
-        return CommandRefreshFolderList(backendStorage, jmapClient, accountId)
+        return CommandRefreshFolderList(backendStorage, jmapClient, accountId) { subscribedFoldersOnly }
     }
 
     @Suppress("SameParameterValue")

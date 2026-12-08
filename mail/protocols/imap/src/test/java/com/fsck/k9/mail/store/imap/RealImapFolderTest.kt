@@ -274,6 +274,35 @@ class RealImapFolderTest {
     }
 
     @Test
+    fun rename_shouldIssueRenameCommand() {
+        val imapFolder = createFolder("Folder")
+
+        imapFolder.rename("Renamed")
+
+        verify(imapConnection).executeSimpleCommand("RENAME \"Folder\" \"Renamed\"")
+    }
+
+    @Test
+    fun rename_withNegativeImapResponse_shouldThrow() {
+        val imapFolder = createFolder("Folder")
+        doThrow(NegativeImapResponseException::class).whenever(imapConnection)
+            .executeSimpleCommand("RENAME \"Folder\" \"Renamed\"")
+
+        assertFailure {
+            imapFolder.rename("Renamed")
+        }.isInstanceOf<NegativeImapResponseException>()
+    }
+
+    @Test
+    fun delete_shouldIssueDeleteCommand() {
+        val imapFolder = createFolder("Folder")
+
+        imapFolder.delete()
+
+        verify(imapConnection).executeSimpleCommand("DELETE \"Folder\"")
+    }
+
+    @Test
     fun copyMessages_withEmptyMessageList_shouldReturnNull() {
         val sourceFolder = createFolder("Source")
         val destinationFolder = createFolder("Destination")

@@ -29,4 +29,6 @@ internal val IncomingProtocolType.allowedAuthenticationTypes: List<Authenticatio
                 AuthenticationType.ClientCertificate,
             )
         }
+
+        IncomingProtocolType.JMAP -> listOf(AuthenticationType.PasswordCleartext)
     }
